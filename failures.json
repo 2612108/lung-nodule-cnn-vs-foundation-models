@@ -1,0 +1,25 @@
+{
+ "CNN": {
+  "threshold": 0.3363709568977356,
+  "TP": 452,
+  "FN": 57,
+  "FP": 213,
+  "TN": 1659
+ },
+ "FMCIB frozen": {
+  "threshold": 0.20740981698036196,
+  "TP": 455,
+  "FN": 54,
+  "FP": 568,
+  "TN": 1304
+ },
+ "FN_size_median_mm": 4.0,
+ "TP_size_median_mm": 8.246211251235321,
+ "FN_by_source": {
+  "nlstseg": 36,
+  "nlst_sybil": 17,
+  "lidc_annot_nlst501": 4
+ },
+ "FP_size_median_mm": 4.47213595499958,
+ "TN_size_median_mm": 2.8284271247461903
+}

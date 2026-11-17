@@ -1,0 +1,106 @@
+{
+ "All": {
+  "n": 1603,
+  "n_malig": 149,
+  "CNN last": 0.919,
+  "Late fusion": 0.954,
+  "Ours": 0.951,
+  "ours-lf": [
+   -0.003,
+   -0.01,
+   0.005,
+   0.501
+  ]
+ },
+ "Diameter < 6 mm": {
+  "n": 1030,
+  "n_malig": 46,
+  "CNN last": 0.891,
+  "Late fusion": 0.931,
+  "Ours": 0.931,
+  "ours-lf": [
+   0.0,
+   -0.014,
+   0.015,
+   0.994
+  ]
+ },
+ "Diameter 6-8 mm": {
+  "n": 172,
+  "n_malig": 39,
+  "CNN last": 0.917,
+  "Late fusion": 0.961,
+  "Ours": 0.954,
+  "ours-lf": [
+   -0.007,
+   -0.026,
+   0.008,
+   0.405
+  ]
+ },
+ "Diameter >= 8 mm": {
+  "n": 401,
+  "n_malig": 64,
+  "CNN last": 0.919,
+  "Late fusion": 0.958,
+  "Ours": 0.959,
+  "ours-lf": [
+   0.001,
+   -0.014,
+   0.014,
+   0.863
+  ]
+ },
+ "Interval <= 1.2 y": {
+  "n": 738,
+  "n_malig": 86,
+  "CNN last": 0.921,
+  "Late fusion": 0.962,
+  "Ours": 0.957,
+  "ours-lf": [
+   -0.005,
+   -0.016,
+   0.005,
+   0.346
+  ]
+ },
+ "Interval > 1.2 y": {
+  "n": 865,
+  "n_malig": 63,
+  "CNN last": 0.914,
+  "Late fusion": 0.941,
+  "Ours": 0.943,
+  "ours-lf": [
+   0.001,
+   -0.009,
+   0.012,
+   0.812
+  ]
+ },
+ "No growth (VDT > 600 d or shrinking)": {
+  "n": 1305,
+  "n_malig": 49,
+  "CNN last": 0.877,
+  "Late fusion": 0.905,
+  "Ours": 0.899,
+  "ours-lf": [
+   -0.007,
+   -0.024,
+   0.01,
+   0.431
+  ]
+ },
+ "Growing (VDT <= 600 d)": {
+  "n": 298,
+  "n_malig": 100,
+  "CNN last": 0.943,
+  "Late fusion": 0.947,
+  "Ours": 0.953,
+  "ours-lf": [
+   0.006,
+   -0.008,
+   0.022,
+   0.398
+  ]
+ }
+}

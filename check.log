@@ -1,0 +1,2 @@
+fp16 vs fp32 cosine min 0.99999 mean 1.00000; saved vs fp32 mean 1.00000
+{'nested_auc': 0.835981416509234, 'chosen_C': [0.0003, 0.001, 0.0003, 0.0003, 0.0003], 'fp16_fp32_cos_mean': 0.9999987483024597}

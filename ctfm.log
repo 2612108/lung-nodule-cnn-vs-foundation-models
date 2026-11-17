@@ -1,0 +1,11 @@
+raw crops (6163, 64, 64, 64) in 170s
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+0 8s
+800 343s
+1600 678s
+2400 1013s
+3200 1348s
+4000 1684s
+4800 2022s
+5600 2359s
+done in 2594s

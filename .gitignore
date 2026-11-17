@@ -1,0 +1,59 @@
+# Datasets, derived patient-level data and model weights are not stored in this repository
+data/
+datasets/
+dataset/
+feats/
+patches/
+ext/
+pylib/
+onnx/
+sybil_tmp*/
+*.npy
+*.npz
+*.nii
+*.nii.gz
+*.mha
+*.mhd
+*.raw
+*.dcm
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.h5
+*.hdf5
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.pkl
+*.joblib
+*.parquet
+*.safetensors
+# Environments and caches
+venv*/
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.ipynb_checkpoints/
+# Secrets
+.env
+*.pem
+*.key
+*token*
+*secret*
+credentials*
+weights/
+*venv*/
+# Per-patient scores/predictions derived from licensed datasets
+scores_*.csv
+pred_*.csv
+pairs_*.csv
+rim_pairs_*.csv
+# Third-party documents (publisher guidelines, templates)
+journal/
+tmpl/
+revision/rbe/*.pdf
+revision/rbe/gfull*.txt

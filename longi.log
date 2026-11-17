@@ -1,0 +1,27 @@
+{'fold': 0, 'seed': 0, 'val_auc': 0.9803758982863461, 'best_epoch': 9, 'test_auc': 0.9355328024270004, 'base_test_auc': 0.8906585766654026, 'n_train_pairs': 2138, 'n_val': 219, 'time_s': 754}
+{'fold': 0, 'seed': 1, 'val_auc': 0.9803758982863461, 'best_epoch': 8, 'test_auc': 0.9356592086967513, 'base_test_auc': 0.8906585766654026, 'n_train_pairs': 2138, 'n_val': 219, 'time_s': 755}
+{'fold': 0, 'seed': 2, 'val_auc': 0.9795467108899945, 'best_epoch': 20, 'test_auc': 0.9457717102768297, 'base_test_auc': 0.8906585766654026, 'n_train_pairs': 2138, 'n_val': 219, 'time_s': 755}
+{'fold': 1, 'seed': 0, 'val_auc': 0.9560657596371882, 'best_epoch': 38, 'test_auc': 0.9151943462897526, 'base_test_auc': 0.8874305906108026, 'n_train_pairs': 2235, 'n_val': 189, 'time_s': 783}
+{'fold': 1, 'seed': 1, 'val_auc': 0.9580498866213152, 'best_epoch': 39, 'test_auc': 0.9209994952044422, 'base_test_auc': 0.8874305906108026, 'n_train_pairs': 2235, 'n_val': 189, 'time_s': 783}
+{'fold': 1, 'seed': 2, 'val_auc': 0.9597505668934241, 'best_epoch': 34, 'test_auc': 0.9233972741039879, 'base_test_auc': 0.8874305906108026, 'n_train_pairs': 2235, 'n_val': 189, 'time_s': 783}
+{'fold': 2, 'seed': 0, 'val_auc': 0.9652014652014652, 'best_epoch': 6, 'test_auc': 0.9339244851258581, 'base_test_auc': 0.9132341723874905, 'n_train_pairs': 2164, 'n_val': 197, 'time_s': 763}
+{'fold': 2, 'seed': 1, 'val_auc': 0.9677655677655678, 'best_epoch': 10, 'test_auc': 0.9301106025934401, 'base_test_auc': 0.9132341723874905, 'n_train_pairs': 2164, 'n_val': 197, 'time_s': 762}
+{'fold': 2, 'seed': 2, 'val_auc': 0.971062271062271, 'best_epoch': 10, 'test_auc': 0.9328756674294432, 'base_test_auc': 0.9132341723874905, 'n_train_pairs': 2164, 'n_val': 197, 'time_s': 762}
+{'fold': 3, 'seed': 0, 'val_auc': 0.9836140191169777, 'best_epoch': 30, 'test_auc': 0.9906150159744409, 'base_test_auc': 0.9673522364217252, 'n_train_pairs': 2130, 'n_val': 182, 'time_s': 749}
+{'fold': 3, 'seed': 1, 'val_auc': 0.9877105143377333, 'best_epoch': 34, 'test_auc': 0.9884185303514377, 'base_test_auc': 0.9673522364217252, 'n_train_pairs': 2130, 'n_val': 182, 'time_s': 749}
+{'fold': 3, 'seed': 2, 'val_auc': 0.9840691852526172, 'best_epoch': 31, 'test_auc': 0.9896166134185304, 'base_test_auc': 0.9673522364217252, 'n_train_pairs': 2130, 'n_val': 182, 'time_s': 749}
+{'fold': 4, 'seed': 0, 'val_auc': 0.9647822057460612, 'best_epoch': 32, 'test_auc': 0.9769319492502884, 'base_test_auc': 0.938437139561707, 'n_train_pairs': 2199, 'n_val': 179, 'time_s': 771}
+{'fold': 4, 'seed': 1, 'val_auc': 0.9624652455977757, 'best_epoch': 31, 'test_auc': 0.9802479815455594, 'base_test_auc': 0.938437139561707, 'n_train_pairs': 2199, 'n_val': 179, 'time_s': 771}
+{'fold': 4, 'seed': 2, 'val_auc': 0.9596848934198332, 'best_epoch': 11, 'test_auc': 0.976643598615917, 'base_test_auc': 0.938437139561707, 'n_train_pairs': 2199, 'n_val': 179, 'time_s': 771}
+{
+ "n_eval": 1603,
+ "n_malig": 149,
+ "n_train_pairs": 3199,
+ "longi_ens": 0.9511276460216205,
+ "longi_seeds": [
+  0.9494705648846505,
+  0.9497613618529768,
+  0.9510076345743748
+ ],
+ "cnn_last_foldmodel": 0.9192738384276654
+}

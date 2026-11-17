@@ -1,0 +1,35 @@
+Prior CT improves deep learning for malignancy risk estimation of screening-detected pulmonary nodules
+Fleischner Society 2017 guidelines incidental pulmonary nodules MacMahon Radiology
+Probability of cancer in pulmonary nodules detected on first screening CT McWilliams New England Journal of Medicine 2013 Brock
+Segment anything in medical images Ma Nature Communications 2024
+Foundation models in medical image analysis systematic review quantitative analysis Rajendran
+Merlin vision language foundation model 3D computed tomography Nature
+Foundation model embeddings for quantitative tumor imaging biomarkers
+lung nodule malignancy foundation model linear probing CT 2025
+pulmonary nodule malignancy classification deep learning Computerized Medical Imaging and Graphics 2024
+lung nodule classification Computerized Medical Imaging and Graphics 2025
+External testing of a deep learning model for lung cancer risk from low-dose chest CT Radiology 2025
+deep learning lung cancer risk prediction external validation screening CT 2024
+self-supervised learning CT lung nodule malignancy pretraining 2024
+benchmarking medical foundation models small data supervised baseline 2024
+Universal and extensible language-vision models for organ segmentation and tumor detection CT
+Clinical evaluation of foundation models lung cancer CT
+volume doubling time lung nodule malignancy deep learning growth
+Siamese network longitudinal lung nodule CT follow-up malignancy
+temporal deep learning prior CT lung nodule malignancy 2024
+radiomics vs deep learning lung nodule malignancy multicenter external validation 2023
+Lung-RADS 2022 update Christensen
+lung cancer screening artificial intelligence review 2024 Lancet Digital Health
+AI-generated annotations for breast brain liver lungs prostate cancer collections National Cancer Institute Imaging Data Commons
+Highdicom DICOM image annotation library Bridge
+The Cancer Imaging Archive TCIA maintaining and operating a public information repository Clark
+MONAI open-source framework deep learning in healthcare Cardoso
+Decoupled weight decay regularization Loshchilov
+An introduction to the bootstrap Efron Tibshirani
+Data-efficient and weakly supervised computational pathology foundation model generalization benchmark negative result medical imaging pretrained ImageNet transfer
+Transfusion understanding transfer learning for medical imaging Raghu
+Rethinking ImageNet pre-training He 2019
+Deep learning model for lung nodule malignancy multi-center validation Nature Communications 2023 CT
+Lung cancer LDCT screening deep learning Chinese cohort validation 2024 Radiology
+Self-supervised learning in medicine and healthcare review Krishnan 2022 Nature Biomedical Engineering
+Med3D transfer learning for 3D medical image analysis

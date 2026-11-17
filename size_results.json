@@ -1,0 +1,10 @@
+{
+ "size_auc": 0.6811312025292054,
+ "median_diam_mm_benign": 4.47213595499958,
+ "median_diam_mm_malig": 6.6332495807108,
+ "zero_vol_frac": 0.011682622099626805,
+ "n_multi": 1603,
+ "n_multi_malig": 149,
+ "last_size_auc_multi": 0.743787099692586,
+ "growth_auc_multi": 0.8519566481725949
+}

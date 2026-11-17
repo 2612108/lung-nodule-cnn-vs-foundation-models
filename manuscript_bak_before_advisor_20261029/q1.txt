@@ -1,0 +1,38 @@
+Reduced lung-cancer mortality with low-dose computed tomographic screening National Lung Screening Trial 2011
+Reduced lung-cancer mortality with volume CT screening in a randomized trial de Koning 2020
+Global cancer statistics 2022 GLOBOCAN Bray 2024
+Cancer statistics 2025 Siegel
+Guidelines for management of incidental pulmonary nodules detected on CT images Fleischner Society 2017
+Probability of cancer in pulmonary nodules detected on first screening CT McWilliams 2013
+End-to-end lung cancer screening with three-dimensional deep learning on low-dose chest computed tomography Ardila
+Deep learning for malignancy risk estimation of pulmonary nodules detected at low-dose screening CT Venkadesh
+Sybil: a validated deep learning model to predict future lung cancer risk from a single low-dose chest computed tomography
+Foundation model for cancer imaging biomarkers Pai 2024 Nature Machine Intelligence
+Vision foundation models for computed tomography Pai 2025
+National Cancer Institute Imaging Data Commons: toward transparency, reproducibility, and scalability in imaging artificial intelligence Fedorov
+The Lung Image Database Consortium LIDC and Image Database Resource Initiative IDRI Armato 2011
+Validation, comparison, and combination of algorithms for automatic detection of pulmonary nodules in computed tomography images: the LUNA16 challenge
+Evaluate the malignancy of pulmonary nodules using the 3-D deep leaky noisy-or network Liao
+Foundation models for generalist medical artificial intelligence Moor 2023
+On the challenges and perspectives of foundation models for medical image analysis Zhang Metaxas
+Segment anything in medical images MedSAM Ma 2024
+Models Genesis Zhou 2021 Medical Image Analysis
+Self-supervised pre-training of Swin transformers for 3D medical image analysis Tang 2022
+Exploring scalable medical image encoders beyond text supervision RAD-DINO
+Merlin vision language foundation model for 3D computed tomography Blankemeier
+Developing generalist foundation models from a multimodal dataset for 3D computed tomography CT-CLIP Hamamci
+TRIPOD+AI statement updated guidance for reporting clinical prediction models that use regression or machine learning methods Collins 2024
+Checklist for Artificial Intelligence in Medical Imaging CLAIM 2024 Update Tejani
+Shortcut learning in deep neural networks Geirhos 2020
+Machine learning for medical imaging: methodological failures and recommendations for the future Varoquaux Cheplygina
+External validation of deep learning algorithms for radiologic diagnosis: a systematic review Yu 2022
+Comparing the areas under two or more correlated receiver operating characteristic curves DeLong 1988
+Deep residual learning for image recognition He 2016
+Can spatiotemporal 3D CNNs retrace the history of 2D CNNs and ImageNet Hara 2018
+Fine-tuning can distort pretrained features and underperform out-of-distribution Kumar
+Lung cancer probability in patients with CT-detected pulmonary nodules: a prespecified analysis of data from the NELSON trial Horeweg 2014
+Lung-RADS version 2022 American College of Radiology
+Deep learning for lung cancer prediction using longitudinal CT time series
+Validation of a deep learning computerized lung nodule malignancy prediction with prior CT
+Foundation models in radiology what how why
+LUNA25 challenge lung nodule malignancy risk estimation

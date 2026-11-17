@@ -1,0 +1,70 @@
+{'tag': 'cv_s1', 'fold': 0, 'val_auc': 0.8995035460992907, 'best_epoch': 48, 'test_auc': 0.8737853933758228, 'n_train': 4170, 'n_val': 765, 'n_test': 1228, 'time_s': 1133.0012118816376}
+{'tag': 'cv_s1', 'fold': 1, 'val_auc': 0.8533968516984258, 'best_epoch': 42, 'test_auc': 0.8528528528528528, 'n_train': 4197, 'n_val': 751, 'n_test': 1215, 'time_s': 1140.5416052341461}
+{'tag': 'cv_s1', 'fold': 2, 'val_auc': 0.8763343403826788, 'best_epoch': 41, 'test_auc': 0.8638187841732432, 'n_train': 4220, 'n_val': 722, 'n_test': 1221, 'time_s': 1138.4325850009918}
+{'tag': 'cv_s1', 'fold': 3, 'val_auc': 0.8661320502539428, 'best_epoch': 34, 'test_auc': 0.9232298774671656, 'n_train': 4187, 'n_val': 703, 'n_test': 1273, 'time_s': 1162.901157617569}
+{'tag': 'cv_s1', 'fold': 4, 'val_auc': 0.8961988304093568, 'best_epoch': 39, 'test_auc': 0.8823752716643415, 'n_train': 4194, 'n_val': 743, 'n_test': 1226, 'time_s': 1138.7354135513306}
+pooled OOF AUC 0.8739799000141368
+{'tag': 'cv_s2', 'fold': 0, 'val_auc': 0.8917494089834516, 'best_epoch': 54, 'test_auc': 0.8774858078222408, 'n_train': 4170, 'n_val': 765, 'n_test': 1228, 'time_s': 1134.3514876365662}
+{'tag': 'cv_s2', 'fold': 1, 'val_auc': 0.863877381938691, 'best_epoch': 54, 'test_auc': 0.8621535821535822, 'n_train': 4197, 'n_val': 751, 'n_test': 1215, 'time_s': 1141.1633477210999}
+{'tag': 'cv_s2', 'fold': 2, 'val_auc': 0.8787764350453172, 'best_epoch': 50, 'test_auc': 0.8600075416812563, 'n_train': 4220, 'n_val': 722, 'n_test': 1221, 'time_s': 1138.0103340148926}
+{'tag': 'cv_s2', 'fold': 3, 'val_auc': 0.8626837743918738, 'best_epoch': 50, 'test_auc': 0.9252769829041015, 'n_train': 4187, 'n_val': 703, 'n_test': 1273, 'time_s': 1127.8225674629211}
+{'tag': 'cv_s2', 'fold': 4, 'val_auc': 0.892209336901576, 'best_epoch': 42, 'test_auc': 0.8974366274710779, 'n_train': 4194, 'n_val': 743, 'n_test': 1226, 'time_s': 1140.4397146701813}
+pooled OOF AUC 0.878700633586511
+inputs (6163, 50, 50, 50) in 341s
+0 344s
+800 575s
+1600 808s
+2400 1041s
+3200 1274s
+4000 1507s
+4800 1740s
+5600 1973s
+cache (6163, 4096, 2, 2, 2) in 2137s; cosine with frozen features min 1.0000 mean 1.0000
+/home/smart/paper_fm/ft_stage.py:104: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs); scaler = torch.cuda.amp.GradScaler()
+{'model': 'fmcib', 'fold': 0, 'seed': 0, 'val_auc': 0.8435933806146572, 'best_epoch': 5, 'test_auc': 0.8433026851948595, 'time_s': 807}
+{'model': 'fmcib', 'fold': 0, 'seed': 1, 'val_auc': 0.8460756501182033, 'best_epoch': 6, 'test_auc': 0.8251227666910459, 'time_s': 811}
+{'model': 'fmcib', 'fold': 0, 'seed': 2, 'val_auc': 0.8497635933806147, 'best_epoch': 3, 'test_auc': 0.8423971720126772, 'time_s': 807}
+{'model': 'fmcib', 'fold': 1, 'seed': 0, 'val_auc': 0.845940347970174, 'best_epoch': 8, 'test_auc': 0.7986271986271987, 'time_s': 812}
+{'model': 'fmcib', 'fold': 1, 'seed': 1, 'val_auc': 0.8457125103562552, 'best_epoch': 5, 'test_auc': 0.8146632346632346, 'time_s': 812}
+{'model': 'fmcib', 'fold': 1, 'seed': 2, 'val_auc': 0.8440762220381111, 'best_epoch': 6, 'test_auc': 0.7975032175032175, 'time_s': 812}
+{'model': 'fmcib', 'fold': 2, 'seed': 0, 'val_auc': 0.8246475327291037, 'best_epoch': 3, 'test_auc': 0.8294165970856788, 'time_s': 811}
+{'model': 'fmcib', 'fold': 2, 'seed': 1, 'val_auc': 0.8355236656596173, 'best_epoch': 2, 'test_auc': 0.836493656907372, 'time_s': 811}
+{'model': 'fmcib', 'fold': 2, 'seed': 2, 'val_auc': 0.8182527693856999, 'best_epoch': 2, 'test_auc': 0.8191477900180462, 'time_s': 811}
+{'model': 'fmcib', 'fold': 3, 'seed': 0, 'val_auc': 0.8039561614541566, 'best_epoch': 5, 'test_auc': 0.850693374422188, 'time_s': 804}
+{'model': 'fmcib', 'fold': 3, 'seed': 1, 'val_auc': 0.8148623362737236, 'best_epoch': 3, 'test_auc': 0.8540318438623523, 'time_s': 804}
+{'model': 'fmcib', 'fold': 3, 'seed': 2, 'val_auc': 0.8133386794974605, 'best_epoch': 1, 'test_auc': 0.830119597916208, 'time_s': 804}
+{'model': 'fmcib', 'fold': 4, 'seed': 0, 'val_auc': 0.841337099811676, 'best_epoch': 6, 'test_auc': 0.8364224771991762, 'time_s': 812}
+{'model': 'fmcib', 'fold': 4, 'seed': 1, 'val_auc': 0.8582614728912678, 'best_epoch': 1, 'test_auc': 0.824360105913504, 'time_s': 811}
+{'model': 'fmcib', 'fold': 4, 'seed': 2, 'val_auc': 0.8551392605808306, 'best_epoch': 0, 'test_auc': 0.820687298920935, 'time_s': 811}
+{"model": "fmcib", "ens": 0.8138135996195911, "seeds": [0.8174705375846603, 0.8142887895027695, 0.7683778643122438]}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+inputs (6163, 64, 64, 64) in 0s
+0 4s
+800 343s
+1600 684s
+2400 1024s
+3200 1365s
+4000 1706s
+4800 2047s
+5600 2388s
+cache (6163, 512, 4, 4, 4) in 2625s; cosine with frozen features min 1.0000 mean 1.0000
+/home/smart/paper_fm/ft_stage.py:104: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs); scaler = torch.cuda.amp.GradScaler()
+{'model': 'ctfm', 'fold': 0, 'seed': 0, 'val_auc': 0.7989125295508275, 'best_epoch': 5, 'test_auc': 0.7460819141155575, 'time_s': 1494}
+{'model': 'ctfm', 'fold': 0, 'seed': 1, 'val_auc': 0.7881560283687943, 'best_epoch': 8, 'test_auc': 0.7222599519381465, 'time_s': 1494}
+{'model': 'ctfm', 'fold': 0, 'seed': 2, 'val_auc': 0.774468085106383, 'best_epoch': 5, 'test_auc': 0.7448716609201407, 'time_s': 1494}
+{'model': 'ctfm', 'fold': 1, 'seed': 0, 'val_auc': 0.7064001657000829, 'best_epoch': 3, 'test_auc': 0.7256456456456456, 'time_s': 1503}
+{'model': 'ctfm', 'fold': 1, 'seed': 1, 'val_auc': 0.6907000828500415, 'best_epoch': 12, 'test_auc': 0.7216559416559416, 'time_s': 1502}
+{'model': 'ctfm', 'fold': 1, 'seed': 2, 'val_auc': 0.6885459817729909, 'best_epoch': 5, 'test_auc': 0.7060231660231661, 'time_s': 1503}
+{'model': 'ctfm', 'fold': 2, 'seed': 0, 'val_auc': 0.7434541792547835, 'best_epoch': 10, 'test_auc': 0.7102580332372667, 'time_s': 1499}
+{'model': 'ctfm', 'fold': 2, 'seed': 1, 'val_auc': 0.7348942598187311, 'best_epoch': 12, 'test_auc': 0.7079618606405043, 'time_s': 1499}
+{'model': 'ctfm', 'fold': 2, 'seed': 2, 'val_auc': 0.7515105740181269, 'best_epoch': 10, 'test_auc': 0.7102580332372667, 'time_s': 1499}
+{'model': 'ctfm', 'fold': 3, 'seed': 0, 'val_auc': 0.7100507885592088, 'best_epoch': 1, 'test_auc': 0.7294959278010126, 'time_s': 1487}
+{'model': 'ctfm', 'fold': 3, 'seed': 1, 'val_auc': 0.7077519379844961, 'best_epoch': 8, 'test_auc': 0.7978868589038081, 'time_s': 1487}
+{'model': 'ctfm', 'fold': 3, 'seed': 2, 'val_auc': 0.7420743116813686, 'best_epoch': 3, 'test_auc': 0.7964780981730134, 'time_s': 1487}
+{'model': 'ctfm', 'fold': 4, 'seed': 0, 'val_auc': 0.7477450688869065, 'best_epoch': 4, 'test_auc': 0.6827719727813684, 'time_s': 1502}
+{'model': 'ctfm', 'fold': 4, 'seed': 1, 'val_auc': 0.7356279115868768, 'best_epoch': 8, 'test_auc': 0.6905826191764182, 'time_s': 1502}
+{'model': 'ctfm', 'fold': 4, 'seed': 2, 'val_auc': 0.7497522053721876, 'best_epoch': 4, 'test_auc': 0.7019047347891695, 'time_s': 1502}
+{"model": "ctfm", "ens": 0.7251918109264757, "seeds": [0.7007376849031628, 0.7255889270154605, 0.6609904126665895]}
+CHAIN_DONE
