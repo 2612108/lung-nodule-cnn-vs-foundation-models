@@ -57,3 +57,11 @@ journal/
 tmpl/
 revision/rbe/*.pdf
 revision/rbe/gfull*.txt
+
+# Journal reviewer comments, responses and internal mock reviews stay local (not public)
+resub_EURA/response_to_reviewers.md
+resub_EURA/out/Response_to_reviewers.*
+revision_EURA/mock_review_*.md
+revision_EURA/Reviewer_Comment.docx
+manuscript/out_review/
+manuscript_bak_before_advisor_20261029/out_review/
