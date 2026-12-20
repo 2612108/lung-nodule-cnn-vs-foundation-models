@@ -1,26 +1,25 @@
 """Figure 4: ablation and learning curve. Numbers are read from the scored result files only:
 revision_EURA/results/rev_gpu_G1G2G7.json (G1, G2, G7), rev_cpu.json (C10 frozen-FM learning curve) and paper_stats.json.
-Arms that are still running (G3, G5, G6, G8) are added automatically when their scored JSON appears in OPTIONAL.
+Arms G3, G5, G6 and G8 come from rev_gpu_G3G8.json.
 Writes figures/Figure_4.*"""
 import os, sys, json, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from figcommon import save, P, plt
 RES = f"{P}/revision_EURA/results"
 G = json.load(open(f"{RES}/rev_gpu_G1G2G7.json")); C = json.load(open(f"{RES}/rev_cpu.json")); R = json.load(open(f"{P}/paper_stats.json"))
-OPTIONAL = [f"{RES}/rev_gpu_G3.json", f"{RES}/rev_gpu_G8.json", f"{RES}/rev_gpu_G5.json", f"{RES}/rev_gpu_G6.json"]
 L, N = dict(G["LUNA25_5fold_OOF"]), dict(G["NLST_independent"])
 for k in ("FMCIB frozen", "CT-FM frozen", "FMCIB fine-tuned", "CT-FM fine-tuned"): L[k] = R["luna25"][k]; N[k] = R["nlst_independent"][k]
 rows = [("CNN", "Compact CNN, 32 mm, full augmentation (reference)"), ("G1 jitter only", "G1: ±4-voxel shift only"),
         ("G1 no augmentation", "G1: no augmentation"), ("G2 crop 50 mm", "G2: 50-mm cube"), ("G2 crop 64 mm", "G2: 64-mm cube (no shift possible)"),
         ("FMCIB frozen", "FMCIB frozen, 50 mm (submitted)"), ("FMCIB fine-tuned", "FMCIB last block, 50 mm (submitted)"),
         ("CT-FM frozen", "CT-FM frozen, 64 mm (submitted)"), ("CT-FM fine-tuned", "CT-FM last block, 64 mm (submitted)")]
-for f in OPTIONAL:
-    if os.path.exists(f):
-        o = json.load(open(f))
-        for k in o["LUNA25_5fold_OOF"]:
-            if isinstance(o["LUNA25_5fold_OOF"][k], dict) and k not in L:
-                L[k] = o["LUNA25_5fold_OOF"][k]; N[k] = o["NLST_independent"].get(k); rows.append((k, k))
-fig, (a, b) = plt.subplots(1, 2, figsize=(6.85, 4.1), gridspec_kw=dict(width_ratios=[1.55, 1]))
+F = json.load(open(f"{RES}/rev_gpu_G3G8.json")); FL, FN = F["LUNA25_OOF_ref_CNN"], F["NLST_ref_CNN"]
+for k, lab in (("G3a FMCIB official 64 mm", "G3a: FMCIB frozen, 64 mm, official scaling"), ("G3b FMCIB augmented probe", "G3b: FMCIB frozen, augmented features"),
+               ("G3a CT-FM 32 mm", "G3a: CT-FM frozen, 32 mm"), ("G5 FMCIB full fine-tuning", "G5: FMCIB full fine-tuning"),
+               ("G5 CT-FM full fine-tuning", "G5: CT-FM full fine-tuning"), ("G6 CT-FM LoRA", "G6: CT-FM LoRA"),
+               ("G8b LUNA25 baseline retrained", "G8b: LUNA25 baseline, retrained"), ("G8a LUNA25 baseline released", "G8a: LUNA25 baseline, released (NLST only)")):
+    L[k] = FL.get(k); N[k] = FN.get(k); rows.append((k, lab))
+fig, (a, b) = plt.subplots(1, 2, figsize=(6.85, 5.2), gridspec_kw=dict(width_ratios=[1.55, 1]))
 yl = np.arange(len(rows))[::-1]
 for (k, lab), yy in zip(rows, yl):
     for blk, off, c, mk, mf in ((L, 0.17, "#2a78d6", "o", None), (N, -0.17, "#c23b6a", "s", "white")):

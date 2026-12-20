@@ -66,9 +66,12 @@ METHODS = [
     ("bce", "S3"),
     "where *z*_{i} is the output logit, σ the logistic function, and *N*_{0} and *N*_{1} the numbers of benign and malignant training nodules. "
     "Because features were cached, no augmentation was possible in this arm. *Full fine-tuning (G5) and LoRA (G6).* With a 12-GB graphics "
-    "processor, FMCIB was fine-tuned end to end with the CNN augmentation and a learning rate chosen from {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on the inner "
-    "validation set of fold 1, for 15 epochs. For CT-FM, low-rank adapters (rank 8) were added to the convolutions of the last two stages and "
-    "trained with the head. [[G5/G6: final batch size, chosen learning rate, and run time]].",
+    "processor, FMCIB and CT-FM were each fine-tuned end to end with the CNN augmentation and a learning rate chosen from {10⁻⁵, 3·10⁻⁵, 10⁻⁴} "
+    "on the inner validation set of fold 1, for 15 epochs with cosine decay, AdamW, mixed precision, and batch size 16. For CT-FM LoRA, "
+    "low-rank adapters (rank 8, scale 1) were added to the 17 convolutions of the last two stages and trained with the head (1.4 of 79.2 million "
+    "parameters); the learning rate was chosen from {10⁻⁴, 3·10⁻⁴, 10⁻³}. The chosen rates were 10⁻⁵ (FMCIB full), 10⁻⁴ (CT-FM full), and "
+    "10⁻³ (CT-FM LoRA); for both CT-FM arms this was the largest rate in the grid. The checkpoint with the highest inner-validation AUROC was "
+    "kept in every fold. Run time for the grid and cross-validation on one RTX 3060 was 1.7 h (FMCIB full), 1.3 h (CT-FM LoRA), and 2.9 h (CT-FM full).",
     "**S5. Automatic nodule size.** In the 1-mm crop, *D*(*v*) is the Euclidean distance from voxel *v* to the nearest voxel at or below −400 HU, "
     "and *c* is the annotation center. Diameter *d* and equivalent volume *V* were",
     ("diameter", "S4"),

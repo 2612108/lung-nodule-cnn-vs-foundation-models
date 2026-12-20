@@ -24,7 +24,8 @@ from omml import eq_paragraph, EQ
 H = os.path.dirname(os.path.abspath(__file__)); P = os.path.dirname(H); OUT = f"{H}/out"; os.makedirs(OUT, exist_ok=True)
 RES = f"{P}/revision_EURA/results"
 R = json.load(open(f"{P}/paper_stats.json")); C = json.load(open(f"{RES}/rev_cpu.json")); G = json.load(open(f"{RES}/rev_gpu_G1G2G7.json"))
-SRCS = {"R": R, "C": C, "G": G}
+F = json.load(open(f"{RES}/rev_gpu_G3G8.json"))
+SRCS = {"R": R, "C": C, "G": G, "F": F}
 SRC = open(f"{H}/manuscript_src.md").read()
 VERSION = "Claude Opus 5.5 (Anthropic)"
 
@@ -259,11 +260,12 @@ def build_tables(d):
              "60 epochs; batch 32; AdamW, LR 10⁻³", "None (inherited settings)"],
             ["FMCIB frozen", "50 mm; 50³", "clip((HU + 1024)/4096, 0, 1)§", "184 / 0.004", "None", "Logistic regression", "C by inner 4-fold CV"],
             ["FMCIB last block", "50 mm; 50³", "As above§", "184 / 36.7", "None (cached features)", "15 epochs; AdamW, LR 10⁻⁵ (block), 10⁻³ (head)", "None"],
-            ["FMCIB full fine-tuning (G5)", "50 mm; 50³", "Official†", "184 / 184", "As compact CNN", "[[G5: epochs, batch]]", "LR grid {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on inner validation"],
+            ["FMCIB full fine-tuning (G5)", "50 mm; 50³", "Official†", "184 / 184", "As compact CNN", "15 epochs; batch 16; AdamW, LR 10⁻⁵", "LR grid {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on inner validation"],
             ["CT-FM frozen", "64 mm; 64³", "clip((HU + 1024)/3072, 0, 1)", "77.8 / 0.0005", "None", "Logistic regression", "C by inner 4-fold CV"],
             ["CT-FM last block", "64 mm; 64³", "As above", "77.8 / 14.2", "None (cached features)", "15 epochs; AdamW, LR 10⁻⁵ (block), 10⁻³ (head)", "None"],
-            ["CT-FM LoRA (G6)", "64 mm; 64³", "As above", "77.8 / [[G6]]", "As compact CNN", "[[G6: epochs, rank]]", "[[G6]]"],
-            ["LUNA25 baseline (G8)", "50 mm; 64³", "−1000 to 400 HU, clipped", "[[G8: parameters]]", "Rotation ±20°, translation", "10 epochs; batch 32; Adam, LR 10⁻⁴", "None (published recipe)"]]
+            ["CT-FM LoRA (G6)", "64 mm; 64³", "As above", "79.2 / 1.4", "As compact CNN", "Rank 8, last two stages; 15 epochs; batch 16; AdamW, LR 10⁻³", "LR grid {10⁻⁴, 3·10⁻⁴, 10⁻³} on inner validation"],
+            ["CT-FM full fine-tuning (G5)", "64 mm; 64³", "As above", "77.8 / 77.8", "As compact CNN", "15 epochs; batch 16; AdamW, LR 10⁻⁴", "LR grid {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on inner validation"],
+            ["LUNA25 baseline (G8)", "50 mm; 64³", "−1000 to 400 HU, clipped", "12.3 / 12.3", "Rotation ±20°, translation", "10 epochs; batch 32; Adam, LR 10⁻⁴", "None (published recipe)"]]
     table(d, ["Model", "Input (field; voxels)", "Intensity scaling", "Parameters, total / trained (million)", "Augmentation", "Training", "Tuning"],
           rows, [3.1, 1.9, 2.6, 2.1, 2.8, 2.9, 2.4],
           "**Table 2** Models compared",
@@ -280,8 +282,13 @@ def build_tables(d):
         rows.append([NAME.get(k, k), ac(L[k]), dd(L[k].get("diff_vs_CNN")) if k != "CNN" else "Reference", sc(O[k], "spec") if k in O else "–",
                      ac(I[k]), dd(I[k].get("diff_vs_CNN")) if k != "CNN" else "Reference",
                      f"{sc(OP[k], 'sens')} / {sc(OP[k], 'spec')}" if k in OP else "–"])
-    rows.append(["FMCIB frozen, official scaling (G3)", "[[G3]]", "[[G3]]", "[[G3]]", "[[G3]]", "[[G3]]", "[[G3]]"])
-    rows.append(["LUNA25 baseline, released weights (G8a)", "Not applicable‡", "–", "–", "[[G8a]]", "[[G8a]]", "–"])
+    FL, FN = F["LUNA25_OOF_ref_CNN"], F["NLST_ref_CNN"]
+    for k, lab in (("G3a FMCIB official 50 mm", "FMCIB frozen, official scaling (G3)"), ("G5 FMCIB full fine-tuning", "FMCIB full fine-tuning (G5)"),
+                   ("G5 CT-FM full fine-tuning", "CT-FM full fine-tuning (G5)"), ("G6 CT-FM LoRA", "CT-FM LoRA (G6)"),
+                   ("G8b LUNA25 baseline retrained", "LUNA25 baseline, retrained (G8b)")):
+        rows.append([lab, ac(FL[k]), dd(FL[k]["diff_vs_CNN"]), "–", ac(FN[k]), dd(FN[k]["diff_vs_CNN"]), "–"])
+    k = "G8a LUNA25 baseline released"
+    rows.append(["LUNA25 baseline, released weights (G8a)", "Not applicable‡", "–", "–", ac(FN[k]), dd(FN[k]["diff_vs_CNN"]), "–"])
     lu, ni = R["luna25_n"], R["nlst_independent_n"]
     table(d, ["Model", "LUNA25 AUROC (95% CI)", "Difference from CNN (95% CI); p", "Specificity at 90% sensitivity (95% CI)",
               "NLST AUROC (95% CI)", "Difference from CNN (95% CI); p", "Sensitivity / specificity at LUNA25 threshold (95% CI)"],
@@ -308,13 +315,20 @@ def build_tables(d):
             r = C10[mdl][fr]
             rows.append([mdl, "Submitted, all training participants" if fr == "1" else f"{float(fr) * 100:.0f}% of training participants (3 draws)",
                          ac(r), "–", ac(R["nlst_independent"][mdl]) if fr == "1" else "–", dd(R["nlst_independent"][mdl]["diff_vs_CNN"], flip=True) if fr == "1" else "–"])
-    rows += [["G3a FMCIB frozen", "32 and 64 mm, official scaling", "[[G3a]]", "[[G3a]]", "[[G3a]]", "[[G3a]]"],
-             ["G3a CT-FM frozen", "32 and 48 mm", "[[G3a]]", "[[G3a]]", "[[G3a]]", "[[G3a]]"],
-             ["G3b FMCIB / CT-FM frozen", "8 augmented views per training annotation", "[[G3b]]", "[[G3b]]", "[[G3b]]", "[[G3b]]"],
+    FL, FN = F["LUNA25_OOF_ref_CNN"], F["NLST_ref_CNN"]
+    def farm(k, lab, factor):
+        return [lab, factor, ac(FL[k]), dd(FL[k]["diff_vs_CNN"], flip=True), ac(FN[k]), dd(FN[k]["diff_vs_CNN"], flip=True)]
+    rows += [farm("G3a FMCIB official 32 mm", "G3a FMCIB frozen", "32 mm, official scaling"),
+             farm("G3a FMCIB official 50 mm", "G3a FMCIB frozen", "50 mm, official scaling"),
+             farm("G3a FMCIB official 64 mm", "G3a FMCIB frozen", "64 mm, official scaling"),
+             farm("G3a CT-FM 32 mm", "G3a CT-FM frozen", "32 mm"), farm("G3a CT-FM 48 mm", "G3a CT-FM frozen", "48 mm"),
+             farm("G3b FMCIB augmented probe", "G3b FMCIB frozen", "8 augmented views per training annotation"),
+             farm("G3b CT-FM augmented probe", "G3b CT-FM frozen", "8 augmented views per training annotation"),
              ["C. Other adaptations and comparator", "", "", "", "", ""],
-             ["G5 FMCIB", "Full fine-tuning with augmentation", "[[G5]]", "[[G5]]", "[[G5]]", "[[G5]]"],
-             ["G6 CT-FM", "LoRA with augmentation", "[[G6]]", "[[G6]]", "[[G6]]", "[[G6]]"],
-             ["G8b LUNA25 baseline", "Published recipe, retrained in our folds", "[[G8b]]", "[[G8b]]", "[[G8b]]", "[[G8b]]"]]
+             farm("G5 FMCIB full fine-tuning", "G5 FMCIB", "Full fine-tuning with augmentation"),
+             farm("G5 CT-FM full fine-tuning", "G5 CT-FM", "Full fine-tuning with augmentation"),
+             farm("G6 CT-FM LoRA", "G6 CT-FM", "LoRA (rank 8) with augmentation"),
+             farm("G8b LUNA25 baseline retrained", "G8b LUNA25 baseline", "Published recipe, retrained in our folds")]
     table(d, ["Arm", "Factor changed", "LUNA25 AUROC (95% CI)", "Arm minus reference CNN (95% CI); p", "NLST AUROC (95% CI)",
               "Arm minus reference CNN (95% CI); p"], rows, [3.2, 3.6, 2.5, 3.0, 2.5, 3.0],
           "**Table 4** Ablation: one factor changed at a time",
@@ -322,7 +336,7 @@ def build_tables(d):
           "models at reduced fractions, mean over three random draws of participants with a bootstrap CI. Differences are paired participant-level "
           "bootstrap (2000 resamples); negative values mean the arm is worse than the reference CNN. NLST, independent cohort "
           f"({ni['participants']} participants, {ni['n']} nodules). LoRA, low-rank adaptation; NLST, National Lung Screening Trial; " + ABBR_T,
-          size=7.5, bold_rows=(0, 9, len(rows) - 4))
+          size=7.5, bold_rows=(0, 9, len(rows) - 5))
 
     # Table 5: Brock comparison and calibration
     A, T0, VA, VT = C["C5"]["linked_all"], C["C5"]["linked_T0"], C["C5"]["linked_all_vs_brock"], C["C5"]["linked_T0_vs_brock"]
@@ -368,9 +382,10 @@ CAPTIONS = [
     "foundation model; FMCIB, foundation model for cancer imaging biomarkers; LIDC, Lung Image Database Consortium; NLST, National Lung Screening Trial",
     "**Fig. 4** Ablation. **a** AUROC (95% CI error bars) in LUNA25 cross-validation (filled circles) and in the independent NLST cohort (open "
     "squares) for the reference compact CNN, its ablation arms (G1, no or reduced augmentation; G2, larger cube), and the submitted foundation "
-    "model arms. Dotted vertical lines mark the reference CNN. **b** Learning curve: LUNA25 out-of-fold AUROC (95% CI error bars) when each "
+    "model arms, followed by the added foundation model arms (G3a, matched input size; G3b, augmented features; G5, full fine-tuning; G6, "
+    "low-rank adaptation (LoRA)) and the LUNA25 baseline (G8). Dotted vertical lines mark the reference CNN. **b** Learning curve: LUNA25 out-of-fold AUROC (95% CI error bars) when each "
     "training fold keeps 10%, 25%, 50%, or 100% of its participants; compact CNN (G7, three seeds) and frozen foundation models (three random "
-    "draws). Arms G3, G5, G6, and G8 are added when complete. AUROC, area under the receiver operating characteristic curve; CI, confidence "
+    "draws). AUROC, area under the receiver operating characteristic curve; CI, confidence "
     "interval; CNN, convolutional neural network; CT-FM, CT foundation model; FMCIB, foundation model for cancer imaging biomarkers; NLST, "
     "National Lung Screening Trial",
     "**Fig. 5** Calibration curves (deciles of predicted probability). **a** LUNA25 cross-validation (malignant prevalence 9.0%). "
