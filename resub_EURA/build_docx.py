@@ -433,8 +433,8 @@ DECL = [
      f"{VERSION} was used to write and check analysis code, to draft and edit the text, and to check references against Crossref. "
      "The authors reviewed every analysis, number, and sentence and take full responsibility for the content."),
     ("Data and code availability",
-     "All data are public (NLST, LUNA25, and the IDC collections cited above). The code for all analyses, figures, and tables will be public "
-     "at [[GitHub URL of the public repository, released at submission]]."),
+     "All data are public (NLST, LUNA25, and the IDC collections cited above). The code for all analyses, figures, and tables is public on "
+     "GitHub; the link is on the title page to keep the review blinded."),
 ]
 
 if __name__ == "__main__":
@@ -481,6 +481,9 @@ if __name__ == "__main__":
              "Technology and Engineering, 1 Vo Van Ngan Street, Thu Duc, Ho Chi Minh City 700000, Vietnam. Email: nghiant@hcmute.edu.vn. "
              "ORCID: 0000-0001-7366-2257")
     para(tp, "**Quang-Tuyen Lai:** Email: 2612108@student.hcmute.edu.vn. ORCID: 0009-0003-9898-9696")
+    para(tp, "")
+    para(tp, "**Data and code availability:** All data are public (NLST, LUNA25, and the IDC collections cited in the manuscript). The code "
+             "for all analyses, figures, and tables is at https://github.com/2612108/lung-nodule-cnn-vs-foundation-models")
     tp.save(f"{OUT}/Title_page.docx")
 
     for i in range(1, 7):

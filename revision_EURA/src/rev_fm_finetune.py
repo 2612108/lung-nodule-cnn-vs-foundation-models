@@ -169,7 +169,8 @@ def train_fold(a, k, lr, X, Xn, y, pid, dev):
     tr, va, te = splits(pid, k)
     if a.cpu_test: tr, va, te = tiny(tr, y, 8, k), tiny(va, y, 6, k + 1), tiny(te, y, 6, k + 2)
     if a.bench: tr = np.random.RandomState(0).choice(tr, min(a.bench, len(tr)), replace=False)
-    torch.manual_seed(100 * k); np.random.seed(100 * k)
+    sd = 100 * k if a.seed < 0 else a.seed + k  # G9: seed + k, as the CNN (cv_luna25.py: seed + k; seeds 0/100/200)
+    torch.manual_seed(sd); np.random.seed(sd)
     net = FMNet(a.model, a.mode, a.rank, a.alpha, a.gc).to(dev)
     trunk_p = [p for n, p in net.named_parameters() if p.requires_grad and not n.startswith("fc.")]
     n_train = sum(p.numel() for p in net.parameters() if p.requires_grad); n_all = sum(p.numel() for p in net.parameters())
@@ -207,7 +208,7 @@ def train_fold(a, k, lr, X, Xn, y, pid, dev):
     p = predict(net, a, X, te, dev)
     nidx = np.arange(8) if a.cpu_test else np.arange(len(Xn)); pn = predict(net, a, Xn, nidx, dev)
     rec = dict(tag=a.tag, model=a.model, mode=a.mode, fold=k, lr=lr, val_auc=best, best_epoch=best_ep, val_hist=hist, test_auc=auc(y[te], p),
-               n_train=len(tr), n_val=len(va), n_test=len(te), bs=a.bs, gc=a.gc, mm=a.mm, epochs=a.epochs, rank=a.rank if a.mode == "lora" else None,
+               n_train=len(tr), n_val=len(va), n_test=len(te), bs=a.bs, gc=a.gc, mm=a.mm, epochs=a.epochs, seed=a.seed, rank=a.rank if a.mode == "lora" else None,
                trainable_params=n_train, total_params=n_all, lora_convs=net.n_lora_convs, time_s=round(time.time() - t0),
                peak_gpu_gb=round(torch.cuda.max_memory_allocated() / 2**30, 2) if dev == "cuda" else None)
     keep = {kk: (v.half() if v.is_floating_point() else v) for kk, v in state.items()
@@ -247,7 +248,8 @@ def main(a):
         save_npz(path, p=p, idx=te, nlst=pn, val_auc=rec["val_auc"], best_epoch=rec["best_epoch"], lr=lr)  # last: marks a finished run
         log(rec)
 
-    grid = GRID[a.mode] if not a.cpu_test else GRID[a.mode][:2]
+    grid = [float(g) for g in a.grid.split(',')] if a.grid else GRID[a.mode]
+    if a.cpu_test: grid = grid[:2]
     if a.stage == "grid":
         va = {}
         for lr in grid:
@@ -257,17 +259,17 @@ def main(a):
         chosen = sorted(va.items(), key=lambda t: (-t[1], t[0]))[0][0]
         res = dict(tag=a.tag, model=a.model, mode=a.mode, grid=[f"{g:g}" for g in grid], inner_val_auc={f"{g:g}": v for g, v in va.items()},
                    chosen_lr=chosen, rule="fold-0 inner-validation AUROC (best epoch); ties -> smaller LR; fold-0 test AUROC not used; LR then fixed for all folds",
-                   head_lr=1e-3, epochs=a.epochs, bs=a.bs, mm=a.mm, rank=a.rank if a.mode == "lora" else None, alpha=a.alpha if a.mode == "lora" else None,
+                   head_lr=1e-3, seed=a.seed, epochs=a.epochs, bs=a.bs, mm=a.mm, rank=a.rank if a.mode == "lora" else None, alpha=a.alpha if a.mode == "lora" else None,
                    date=time.strftime("%Y-%m-%d %H:%M"))
         if not os.path.exists(f"{P}_lr.json"): json.dump(res, open(f"{P}_lr.json", "w"), indent=1)
         print("LR CHOSEN", json.dumps(res), flush=True); return
 
     # --stage cv
-    lrj = json.load(open(f"{P}_lr.json")); lr = float(lrj["chosen_lr"])
-    f0 = f"{P}_fold0.npz"
-    if not os.path.exists(f0):  # fold 0 = the grid run of the chosen LR (same split, seed, schedule)
-        z = np.load(f"{P}_grid_lr{lr:g}_fold0.npz"); save_npz(f0, **{kk: z[kk] for kk in z.files}, from_grid=True)
-    for k in range(1, 5 if not a.cpu_test else 2):
+    lrj = json.load(open(a.lr_json or f"{P}_lr.json")); lr = float(lrj["chosen_lr"])
+    f0 = f"{P}_fold0.npz"; g0 = f"{P}_grid_lr{lr:g}_fold0.npz"
+    if not os.path.exists(f0) and os.path.exists(g0):  # fold 0 = the grid run of the chosen LR (same split, seed, schedule)
+        z = np.load(g0); save_npz(f0, **{kk: z[kk] for kk in z.files}, from_grid=True)
+    for k in range(0 if not os.path.exists(f0) else 1, 5 if not a.cpu_test else 2):
         run_and_save(k, lr, f"{P}_fold{k}.npz", f"{root}/ckpt/{a.tag}_fold{k}.pt")
     if a.cpu_test:
         print("CPU TEST cv ok (folds 0-1)", flush=True); return
@@ -290,6 +292,9 @@ if __name__ == "__main__":
     ap.add_argument("--rank", type=int, default=8); ap.add_argument("--alpha", type=float, default=8.0); ap.add_argument("--gc", action="store_true")
     ap.add_argument("--lr", type=float, default=0.0, help="bench only"); ap.add_argument("--bench", type=int, default=0)
     ap.add_argument("--cpu_test", default="")
+    ap.add_argument("--seed", type=int, default=-1, help="G9: base seed; per-fold seed = seed + k (CNN rule). -1 = old rule 100*k")
+    ap.add_argument("--grid", default="", help="G9: comma-separated trunk LR grid (overrides GRID)")
+    ap.add_argument("--lr_json", default="", help="G9: take the chosen LR from this file (seeds 100/200 reuse the seed-0 grid choice)")
     a = ap.parse_args()
     a.mm = a.mm or (50 if a.model == "fmcib" else 64)
     if a.model == "ctfm": assert a.mm % 16 == 0
