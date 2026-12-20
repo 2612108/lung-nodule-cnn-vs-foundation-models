@@ -31,8 +31,11 @@ VERSION = "Claude Opus 5.5 (Anthropic)"
 
 
 # ---------------- number formatting ----------------
-def f3(x): return f"{x:.3f}".replace("-", "−")
-def fx(x, k): return f"{x:.{k}f}".replace("-", "−")
+def fx(x, k):
+    t = f"{x:.{k}f}"
+    if float(t) == 0: t = t.lstrip("-")
+    return t.replace("-", "−")
+def f3(x): return fx(x, 3)
 def pfmt(p):
     if p < 0.001: return "*p* < 0.001"
     if p < 0.01: return f"*p* = {p:.3f}"
@@ -382,9 +385,9 @@ CAPTIONS = [
     "**Fig. 1** Study workflow. **a** All data come from the National Lung Screening Trial (NLST): the LUNA25 public set for development and "
     "NLST participants not in LUNA25 for independent testing. **b** Preprocessing: each model receives a cube at 1-mm voxels centered on the "
     "annotation, with its own field of view and intensity scaling (CT images of one malignant test nodule; dashed square, 64-mm field). "
-    "**c** Architectures. Orange, trainable; gray hatched, frozen. The compact CNN is trained from scratch; the foundation models are used "
+    "**c** Architectures. Orange, trained in the primary arm; hatched, initialized from pretrained weights. The compact CNN is trained from scratch; the foundation models are used "
     "frozen with logistic regression, with the last block fine-tuned, or fully fine-tuned with the CNN augmentation (primary comparison). **d** Five-fold participant-level cross-validation on LUNA25 with an "
-    "inner validation set and ablations G1–G8. **e** Independent testing: the averaged fold and seed models are applied unchanged. Images are "
+    "inner validation set and ablations G1–G8 (G4 was not run; see ESM Methods S7). **e** Independent testing: the averaged fold and seed models are applied unchanged. Images are "
     "public NLST CT crops, windowed for display. AUROC, area under the receiver operating characteristic curve; CNN, convolutional neural network; "
     "CT-FM, CT foundation model; CV, cross-validation; FMCIB, foundation model for cancer imaging biomarkers; GAP, global average pooling; "
     "FC, fully connected; LoRA, low-rank adaptation",
@@ -399,7 +402,7 @@ CAPTIONS = [
     f"**b** Independent NLST cohort ({R['nlst_independent_n']['participants']} participants). **c** LIDC-protocol subset, in which the same "
     "readers marked benign and malignant nodules. **d** Nodules linked to NLST radiologist records, with the Brock model and the "
     "radiologist-measured diameter. Each model has its own color, dash pattern, and marker (open markers, frozen models and size); the light "
-    "dotted diagonal marks chance. AUROCs with 95% CIs are in Tables 3 and 5 and ESM Table S8. "
+    "dotted diagonal marks chance. AUROCs with 95% CIs are in Tables 3 and 5 and ESM Table S11. "
     "AUROC, area under the receiver operating characteristic curve; CI, confidence interval; CNN, convolutional neural network; CT-FM, CT "
     "foundation model; FMCIB, foundation model for cancer imaging biomarkers; LIDC, Lung Image Database Consortium; NLST, National Lung Screening Trial",
     "**Fig. 4** Ablation. **a** AUROC (95% CI error bars) in LUNA25 cross-validation (filled circles) and in the independent NLST cohort (open "
@@ -414,11 +417,11 @@ CAPTIONS = [
     "frozen configurations. **a** LUNA25 cross-validation, raw probabilities. **b** Independent NLST cohort, raw probabilities. **c** Independent "
     "cohort after logistic recalibration fitted on LUNA25 out-of-fold predictions. **d** Nodules linked to NLST radiologist records, raw "
     "probabilities, with the Brock model. Malignant prevalence is printed in each panel. The dotted diagonal marks perfect calibration. Each "
-    "model has its own color, line style, and marker (open markers, frozen). Data in ESM Table S9. CNN, compact convolutional neural network; CT-FM, CT "
+    "model has its own color, line style, and marker (open markers, frozen). Data in ESM Table S8. CNN, compact convolutional neural network; CT-FM, CT "
     "foundation model; FMCIB, foundation model for cancer imaging biomarkers; NLST, National Lung Screening Trial",
     "**Fig. 6** Robustness of the primary comparison. AUROC (95% CI error bars) of the compact CNN, fully fine-tuned FMCIB and CT-FM, and "
     "automatic size in each subset; numbers in brackets are nodules (or annotations) and malignant lesions. Matched pairs were formed 1:1 on "
-    "the stated diameter (caliper 1 mm). Data in ESM Table S8. Source rows compare the malignant lesions of one annotation source with all benign nodules. Automatic "
+    "the stated diameter (caliper 1 mm). Data in ESM Table S11. Source rows compare the malignant lesions of one annotation source with all benign nodules. Automatic "
     "size is not shown within diameter strata. Dashed horizontal lines separate LUNA25, independent cohort and size, size matching, "
     "annotation source, and screening round. AUROC, area under the receiver operating characteristic curve; CI, confidence interval; CNN, "
     "convolutional neural network; CT-FM, CT foundation model; FMCIB, foundation model for cancer imaging biomarkers; LIDC, Lung Image "
