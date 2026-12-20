@@ -1,0 +1,64 @@
+/home/smart/paper_fm/revision_EURA/src/rev_cpu_analyses.py:76: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  bm = B.matched.fillna(False).values.astype(bool) & np.isfinite(B.brock.values.astype(float))
+LUNA25_OOF_ref_CNN
+  CNN                              0.879 (0.861-0.896)
+  FMCIB frozen (submitted)         0.836 (0.814-0.858)  diff +0.043 (+0.029 to +0.059) p=0.000
+  G3a FMCIB official 32 mm         0.829 (0.807-0.852)  diff +0.050 (+0.035 to +0.065) p=0.000
+  G3a FMCIB official 50 mm         0.847 (0.827-0.868)  diff +0.032 (+0.018 to +0.047) p=0.000
+  G3a FMCIB official 64 mm         0.854 (0.833-0.873)  diff +0.026 (+0.011 to +0.040) p=0.000
+  G3a CT-FM 32 mm                  0.791 (0.764-0.818)  diff +0.088 (+0.066 to +0.111) p=0.000
+  G3a CT-FM 48 mm                  0.761 (0.733-0.789)  diff +0.118 (+0.092 to +0.144) p=0.000
+  G3a CT-FM 64 mm (repeat)         0.749 (0.721-0.777)  diff +0.130 (+0.105 to +0.158) p=0.000
+  G3b FMCIB augmented probe        0.851 (0.830-0.871)  diff +0.028 (+0.015 to +0.041) p=0.000
+  G3b CT-FM augmented probe        0.747 (0.719-0.776)  diff +0.132 (+0.106 to +0.158) p=0.000
+  G8b LUNA25 baseline retrained    0.850 (0.827-0.872)  diff +0.029 (+0.012 to +0.047) p=0.002
+  G5 FMCIB full fine-tuning        0.851 (0.832-0.870)  diff +0.028 (+0.017 to +0.039) p=0.000
+  G6 CT-FM LoRA                    0.815 (0.790-0.839)  diff +0.064 (+0.044 to +0.084) p=0.000
+  G5 CT-FM full fine-tuning        0.866 (0.846-0.886)  diff +0.013 (-0.003 to +0.029) p=0.102
+NLST_ref_CNN
+  CNN                              0.949 (0.936-0.962)
+  FMCIB frozen (submitted)         0.903 (0.883-0.923)  diff +0.046 (+0.033 to +0.060) p=0.000
+  G3a FMCIB official 32 mm         0.913 (0.894-0.931)  diff +0.036 (+0.024 to +0.048) p=0.000
+  G3a FMCIB official 50 mm         0.908 (0.888-0.927)  diff +0.041 (+0.029 to +0.055) p=0.000
+  G3a FMCIB official 64 mm         0.898 (0.878-0.918)  diff +0.051 (+0.037 to +0.066) p=0.000
+  G3a CT-FM 32 mm                  0.844 (0.818-0.869)  diff +0.105 (+0.085 to +0.127) p=0.000
+  G3a CT-FM 48 mm                  0.770 (0.742-0.799)  diff +0.179 (+0.155 to +0.204) p=0.000
+  G3a CT-FM 64 mm (repeat)         0.706 (0.676-0.735)  diff +0.243 (+0.217 to +0.270) p=0.000
+  G3b FMCIB augmented probe        0.913 (0.892-0.933)  diff +0.036 (+0.023 to +0.050) p=0.000
+  G3b CT-FM augmented probe        0.755 (0.726-0.783)  diff +0.195 (+0.170 to +0.219) p=0.000
+  G8b LUNA25 baseline retrained    0.914 (0.896-0.932)  diff +0.035 (+0.025 to +0.046) p=0.000
+  G5 FMCIB full fine-tuning        0.933 (0.915-0.949)  diff +0.017 (+0.008 to +0.026) p=0.000
+  G6 CT-FM LoRA                    0.855 (0.831-0.879)  diff +0.094 (+0.076 to +0.112) p=0.000
+  G5 CT-FM full fine-tuning        0.929 (0.911-0.946)  diff +0.021 (+0.011 to +0.031) p=0.000
+  G8a LUNA25 baseline released     0.902 (0.883-0.920)  diff +0.048 (+0.035 to +0.061) p=0.000
+LUNA25_OOF_ref_FMCIB frozen (submitted)
+  CNN                              0.879 (0.861-0.896)  diff -0.043 (-0.059 to -0.029) p=0.000
+  FMCIB frozen (submitted)         0.836 (0.814-0.858)
+  G3a FMCIB official 32 mm         0.829 (0.807-0.852)  diff +0.007 (-0.007 to +0.020) p=0.348
+  G3a FMCIB official 50 mm         0.847 (0.827-0.868)  diff -0.011 (-0.017 to -0.006) p=0.000
+  G3a FMCIB official 64 mm         0.854 (0.833-0.873)  diff -0.018 (-0.029 to -0.007) p=0.000
+  G3a CT-FM 32 mm                  0.791 (0.764-0.818)  diff +0.045 (+0.024 to +0.066) p=0.000
+  G3a CT-FM 48 mm                  0.761 (0.733-0.789)  diff +0.075 (+0.052 to +0.098) p=0.000
+  G3a CT-FM 64 mm (repeat)         0.749 (0.721-0.777)  diff +0.087 (+0.062 to +0.112) p=0.000
+  G3b FMCIB augmented probe        0.851 (0.830-0.871)  diff -0.015 (-0.025 to -0.005) p=0.000
+  G3b CT-FM augmented probe        0.747 (0.719-0.776)  diff +0.089 (+0.063 to +0.115) p=0.000
+  G8b LUNA25 baseline retrained    0.850 (0.827-0.872)  diff -0.014 (-0.032 to +0.004) p=0.139
+  G5 FMCIB full fine-tuning        0.851 (0.832-0.870)  diff -0.015 (-0.030 to -0.002) p=0.024
+  G6 CT-FM LoRA                    0.815 (0.790-0.839)  diff +0.021 (+0.001 to +0.041) p=0.041
+  G5 CT-FM full fine-tuning        0.866 (0.846-0.886)  diff -0.030 (-0.050 to -0.012) p=0.002
+NLST_ref_FMCIB frozen (submitted)
+  CNN                              0.949 (0.936-0.962)  diff -0.046 (-0.060 to -0.033) p=0.000
+  FMCIB frozen (submitted)         0.903 (0.883-0.923)
+  G3a FMCIB official 32 mm         0.913 (0.894-0.931)  diff -0.010 (-0.018 to -0.001) p=0.037
+  G3a FMCIB official 50 mm         0.908 (0.888-0.927)  diff -0.005 (-0.009 to -0.000) p=0.047
+  G3a FMCIB official 64 mm         0.898 (0.878-0.918)  diff +0.005 (-0.003 to +0.013) p=0.231
+  G3a CT-FM 32 mm                  0.844 (0.818-0.869)  diff +0.060 (+0.038 to +0.083) p=0.000
+  G3a CT-FM 48 mm                  0.770 (0.742-0.799)  diff +0.133 (+0.110 to +0.155) p=0.000
+  G3a CT-FM 64 mm (repeat)         0.706 (0.676-0.735)  diff +0.197 (+0.170 to +0.225) p=0.000
+  G3b FMCIB augmented probe        0.913 (0.892-0.933)  diff -0.010 (-0.018 to -0.002) p=0.014
+  G3b CT-FM augmented probe        0.755 (0.726-0.783)  diff +0.149 (+0.125 to +0.173) p=0.000
+  G8b LUNA25 baseline retrained    0.914 (0.896-0.932)  diff -0.010 (-0.024 to +0.002) p=0.113
+  G5 FMCIB full fine-tuning        0.933 (0.915-0.949)  diff -0.029 (-0.040 to -0.018) p=0.000
+  G6 CT-FM LoRA                    0.855 (0.831-0.879)  diff +0.048 (+0.032 to +0.064) p=0.000
+  G5 CT-FM full fine-tuning        0.929 (0.911-0.946)  diff -0.025 (-0.039 to -0.012) p=0.000
+  G8a LUNA25 baseline released     0.902 (0.883-0.920)  diff +0.002 (-0.012 to +0.016) p=0.792

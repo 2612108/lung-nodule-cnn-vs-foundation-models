@@ -46,7 +46,7 @@ METHODS = [
     "The FMCIB setting followed an earlier release of its software package. The official FMCIB scaling, (max(*x*, −1024) + 1024)/3072 without an "
     "upper clip, was used for ablation G3 and for full fine-tuning (G5). The CNN used the central 32-mm cube of a 64-mm crop; FMCIB used a 50-mm "
     "cube and CT-FM a 64-mm cube.",
-    "**S3. CompactRes3D and its training.** Table S3 lists the layers. The network has 213,345 parameters; 213,147 are on the inference path "
+    "**S3. CompactRes3D and its training.** CompactRes3D is a generic small residual 3D network written in PyTorch for this project, not a new architecture; its code is in the GitHub repository. Table S3 lists the layers. The network has 213,345 parameters; 213,147 are on the inference path "
     "and 198 belong to auxiliary heads that were not used for the binary output. Training used batch size 32 (the last incomplete batch was "
     "dropped), AdamW (learning rate 10⁻³, weight decay 10⁻³), a 5-epoch linear warm-up followed by cosine decay over 60 epochs, and seeds 0, 100, "
     "and 200. Augmentation: a random shift of up to ±4 voxels, flips along each axis (probability 0.5), and in-plane rotation by multiples of 90°, "
