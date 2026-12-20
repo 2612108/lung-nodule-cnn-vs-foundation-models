@@ -9,7 +9,8 @@ P = os.path.expanduser("~/paper_fm/revision_EURA/preds")
 ARMS = {"G3a FMCIB official 32 mm": "G3a_fmcib_off32", "G3a FMCIB official 50 mm": "G3a_fmcib_off50", "G3a FMCIB official 64 mm": "G3a_fmcib_off64",
         "G3a CT-FM 32 mm": "G3a_ctfm_32", "G3a CT-FM 48 mm": "G3a_ctfm_48", "G3a CT-FM 64 mm (repeat)": "G3a_ctfm_64",
         "G3b FMCIB augmented probe": "G3b_fmcib_aug8", "G3b CT-FM augmented probe": "G3b_ctfm_aug8",
-        "G8b LUNA25 baseline retrained": "G8b_luna25baseline"}
+        "G8b LUNA25 baseline retrained": "G8b_luna25baseline",
+        "G5 FMCIB full fine-tuning": "G5_fmcib_full", "G6 CT-FM LoRA": "G6_ctfm_lora", "G5 CT-FM full fine-tuning": "G5_ctfm_full"}
 NLST_ONLY = {"G8a LUNA25 baseline released": "G8a_released"}
 D = load(); out = {"note": "diff_vs_X = X AUROC minus arm AUROC; positive means the arm is worse than X. G8a weights were trained on all LUNA25, so only NLST is scored."}
 L = {"CNN": D["L"]["CNN"], "FMCIB frozen (submitted)": D["L"]["FMCIB frozen"]}
