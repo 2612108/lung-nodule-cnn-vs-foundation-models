@@ -66,7 +66,7 @@ for k, (nm, c, (lo, hi), txt, ec) in enumerate(items):
 T(116.5, 102.6, "Dashed square = 64-mm field. *(max(HU, −1024) + 1024) / 3072 for full fine-tuning and G3; the original\nconfiguration used clip((HU + 1024) / 4096, 0, 1). Frozen models were also tested at 32–64 mm (G3a)", color=MUT, fontsize=5.6, linespacing=1.15)
 
 # c architectures ---------------------------------------------------------------------------------------------------------------
-panel("c", 1, 45, 172, 50, "Models compared: trainable (orange) and frozen (gray, hatched) parts")
+panel("c", 1, 45, 172, 50, "Models compared: orange = trained in the primary arm; hatched = pretrained weights")
 # compact CNN
 T(31, 85, "Compact CNN (CompactRes3D): 0.21 M\nparameters, all trained from scratch", fontsize=6.4, weight="bold", linespacing=1.15)
 lay = (("conv\n16", 6), ("pool", 3.6), ("res\n32", 6.5), ("pool", 3.6), ("res\n64", 6.5), ("pool", 3.6), ("GAP", 3.6), ("FC\n32", 5.2), ("head", 5.6))
@@ -82,13 +82,13 @@ for k, (nm, tot, blk_, dim) in enumerate((("FMCIB: ResNet-50×2, 184 M", "50-mm 
                                           ("CT-FM: SegResEncoder, 77.8 M", "64-mm cube", "last block 14.2 M", "512"))):
     x0 = 64 + k * 55
     T(x0 + 26, 83.5, nm, fontsize=6.4, weight="bold")
-    box(x0, 70, 26, 8, "pretrained trunk", MUT, fill=FROZ, hatch="////", fontsize=6.0)
-    box(x0 + 27.5, 70, 11, 8, "last\nblock", COL["b"], fill=TRAIN, fontsize=5.8, linespacing=1.05)
-    box(x0 + 40, 70, 11, 8, f"{dim}-d\nfeatures", MUT, fill="#ffffff", fontsize=5.6, linespacing=1.05)
+    box(x0, 70, 26, 8, "pretrained trunk", COL["b"], fill=TRAIN, hatch="////", fontsize=6.0)
+    box(x0 + 27.5, 70, 11, 8, "last\nblock", COL["b"], fill=TRAIN, hatch="////", fontsize=5.8, linespacing=1.05)
+    box(x0 + 40, 70, 11, 8, "linear\nhead", COL["b"], fill=TRAIN, fontsize=5.6, linespacing=1.05)
     arr((x0 + 26, 74), (x0 + 27.5, 74), lw=0.7); arr((x0 + 38.5, 74), (x0 + 40, 74), lw=0.7)
-    T(x0 + 25.5, 63.5, "Frozen: whole network fixed; logistic regression\non the features (C by inner 4-fold CV)", fontsize=5.9, color=MUT, linespacing=1.2)
-    T(x0 + 25.5, 55.5, f"Partial fine-tuning: {blk_} + linear head,\n15 epochs; no augmentation (cached features)", fontsize=5.9, color=MUT, linespacing=1.2)
-    T(x0 + 25.5, 48.6, ("Primary: full fine-tuning, all 184 M,\nwith CNN augmentation (G5)", "Primary: full fine-tuning, all 77.8 M, with\nCNN augmentation (G5); also LoRA, rank 8 (G6)")[k], fontsize=5.6, color=COL["e"], style="italic", linespacing=1.1)
+    T(x0 + 25.5, 62.5, ("Primary: full fine-tuning, all 184 M trained,\nCNN augmentation, 15 epochs (G5)", "Primary: full fine-tuning, all 77.8 M trained,\nCNN augmentation, 15 epochs (G5)")[k], fontsize=5.9, color=COL["e"], weight="bold", linespacing=1.2)
+    T(x0 + 25.5, 54.8, f"Secondary: frozen (logistic regression on\n{dim}-d features), or {blk_} only\n(no augmentation)", fontsize=5.9, color=MUT, linespacing=1.15)
+    T(x0 + 25.5, 48.3, ("Original configuration: old intensity scaling", "Also LoRA, rank 8 (G6)")[k], fontsize=5.6, color=MUT, style="italic")
 
 # d training ----------------------------------------------------------------------------------------------------------------------
 panel("d", 1, 1, 84, 40, "Development on LUNA25")

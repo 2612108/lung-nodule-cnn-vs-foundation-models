@@ -66,7 +66,7 @@ def placeholder(m):
     if body in DERIVED: return DERIVED[body]
     kind, rest = body.split(":", 1)
     path, _, model = rest.partition(":")
-    if kind == "pc": return f"{100 * DERIVED[path]:.0f}%"
+    if kind == "pc": return f"{100 * DERIVED[path]:.1f}%"
     if kind == "v":
         if "|" in path:  # source|label count in nlst_independent_sources
             base, lab = path.rsplit("|", 1); src = base.split("/")[-1]; return str(get("/".join(base.split("/")[:-1]))[f"{src}|{lab}"])
@@ -275,7 +275,8 @@ def build_tables(d):
           rows, [3.1, 1.9, 2.6, 2.1, 2.8, 2.9, 2.4],
           "**Table 2** Models compared",
           "All inputs were resampled to 1-mm voxels and centered on the annotation; voxels outside the scan were set to −1024 HU. Trained models "
-          "used five participant-level folds, three seeds, and the checkpoint with the highest inner-validation AUROC. Frozen models train only a "
+          "used five participant-level folds and the checkpoint with the highest inner-validation AUROC; the CNN and last-block models used three seeds, "
+          "fully fine-tuned models one per fold. Frozen models train only a "
           "logistic regression on 4096 (FMCIB) or 512 (CT-FM) features. §Original configuration, following an earlier release of the FMCIB package; frozen models were also re-extracted at 32–64 mm with the official scaling (G3a). "
           "†(max(HU, −1024) + 1024)/3072, used in ablation G3 and in G5. LR, learning rate; LoRA, low-rank adaptation; " + ABBR_T, size=7.5)
 

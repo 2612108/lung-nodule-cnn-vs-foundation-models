@@ -34,15 +34,15 @@ def aside(a, b, y=None):
     ax.annotate("", xy=(eb.x0, y), xytext=(x, y), arrowprops=dict(arrowstyle="-|>", color=EDGE, lw=0.6, shrinkA=0, shrinkB=0))
 
 
-ax.text(15, 99, "Development", ha="center", va="top", fontweight="bold", color=INK)
-ax.text(52, 99, "Independent testing within the NLST", ha="center", va="top", fontweight="bold", color=INK)
-L = 15
-box("l1", L, 87, f"LUNA25 public\ntraining set\n{lu['participants']} participants\n{lu["n"]} annotations (one per\nnodule per screen)\n({lu['malig']} malignant)")
-box("l2", L, 65, "Five-fold participant-level\ncross-validation\n(3 seeds per model)\n\nCompact CNN (CompactRes3D)\nFMCIB frozen / fine-tuned\nCT-FM frozen / fine-tuned")
-box("l3", L, 43, "Fold models applied\nunchanged to the\nNLST test cohorts\n(no retraining,\nrecalibration or\nthreshold adjustment)")
+ax.text(14, 99, "Development", ha="center", va="top", fontweight="bold", color=INK)
+ax.text(54, 99, "Independent testing within the NLST", ha="center", va="top", fontweight="bold", color=INK)
+L = 14
+box("l1", L, 87, f"LUNA25 public\ntraining set\n{lu['participants']} participants\n{lu["n"]} annotations (one per\nnodule per screen)\n({lu['malig']} malignant)", fs=6.8)
+box("l2", L, 65, "Five-fold participant-level\ncross-validation\n(CNN 3 seeds; full\nfine-tuning 1 per fold)\n\nCompact CNN (CompactRes3D)\nFMCIB frozen / fine-tuned\nCT-FM frozen / fine-tuned", fs=6.8)
+box("l3", L, 43, "Fold models applied\nunchanged to the\nNLST test cohorts\n(no retraining,\nrecalibration or\nthreshold adjustment)", fs=6.8)
 down("l1", "l2"); down("l2", "l3")
 
-X = 52
+X = 54
 box("r1", X, 89, "990 participants with ≥ 1 expert annotation\nNLST-Sybil (581), NLSTSeg (601),\nLIDC-annot-NLST501 (501)")
 box("r2", X, 73, "974 participants\n5007 annotated lesions (1522 CT series)")
 fl = R["flow"]
@@ -55,8 +55,8 @@ pq = R["nlst_prediagnostic_n"]["malig"]
 box("x3", 80, 48, f"Set aside from the primary analysis:\n{fl['prediag_excluded']} NLST-Sybil cancer locations on\nscreens before the diagnosis year\n({fl['prediag_participants']} participants): {pq} in independent\nparticipants (ESM Table S2), {fl['prediag_excluded'] - pq} in\nparticipants also in LUNA25", fc="#f4f4f2", dashed=True, ha="left", fs=6.8)
 down("r1", "r2"); down("r2", "r3"); down("r3", "r3b")
 aside("r1", "x1"); aside("r2", "x2"); aside("r3", "x3", y=51)
-box("r4", 40, 25, f"Independent of LUNA25\n(primary cohort)\n{ni['participants']} participants\n{ni['n']} nodules\n({ni['malig']} malignant)", fc="#eef4fc")
-box("r5", 66, 25, f"Also in LUNA25\n(secondary analysis)\n{no['participants']} participants\n{no['n']} nodules\n({no['malig']} malignant)")
-box("r6", 40, 5, f"LIDC-protocol subset: {nl['participants']} participants,\n{nl['n']} nodules ({nl['malig']} malignant), benign and\nmalignant nodules marked by the same readers")
-down("r3b", "r4", x=40); down("r3b", "r5", x=66); down("r4", "r6")
+box("r4", 42, 25, f"Independent of LUNA25\n(primary cohort)\n{ni['participants']} participants\n{ni['n']} nodules\n({ni['malig']} malignant)", fc="#eef4fc")
+box("r5", 68, 25, f"Also in LUNA25\n(secondary analysis)\n{no['participants']} participants\n{no['n']} nodules\n({no['malig']} malignant)")
+box("r6", 42, 5, f"LIDC-protocol subset: {nl['participants']} participants,\n{nl['n']} nodules ({nl['malig']} malignant), benign and\nmalignant nodules marked by the same readers")
+down("r3b", "r4", x=42); down("r3b", "r5", x=68); down("r4", "r6")
 save(fig, "Figure_2")

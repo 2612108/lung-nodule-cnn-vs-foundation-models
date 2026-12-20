@@ -18,6 +18,7 @@ def ac(r): return f"{f3(auc_of(r))} ({f3(r['ci'][0])}, {f3(r['ci'][1])})"
 def dif(r, key="diff_vs_CNN"):
     d = r.get(key); return f"{f3(d['d'])} ({f3(d['ci'][0])}, {f3(d['ci'][1])}); {pfmt(d['p']).replace('*', '')}" if d else "Reference"
 Q = json.load(open(f"{P}/revision_EURA/results/rev_primary.json")); SEL = Q["selection_frozen_best"]
+X = json.load(open(f"{P}/revision_EURA/results/rev_primary_extra.json"))
 NAME = {"CNN": "Compact CNN", "FMCIB frozen": "FMCIB frozen, original configuration", "FMCIB fine-tuned": "FMCIB last block, original configuration",
         "CT-FM frozen": "CT-FM frozen, original configuration", "CT-FM fine-tuned": "CT-FM last block, original configuration",
         "FMCIB frozen, best": SEL["FMCIB"]["chosen"] + " (best frozen)", "CT-FM frozen, best": SEL["CT-FM"]["chosen"] + " (best frozen)"}
@@ -107,7 +108,7 @@ METHODS = [
     "**S8. Secondary analyses, calibration, and decision curves.** Size-matched pairs: each malignant nodule was matched 1:1 without replacement "
     "to the benign nodule with the closest automatic diameter,",
     ("nearest", "S5"),
-    "where 𝒩_{0} is the set of unmatched benign nodules and *d* the diameter; the primary match used seed 0, and the AUROC range over 20 random "
+    "where 𝒩_{0} is the set of unmatched benign nodules and *d* the diameter; the primary match used seed 0, and the AUROC range over 10 random "
     "matching orders is reported. The match was repeated within LIDC-protocol nodules only and, for linked nodules, on the radiologist diameter. "
     "Source analyses compared the malignant nodules of one collection with all benign nodules. In LUNA25, a malignant annotation was "
     "pre-diagnostic when its screening year was earlier than the year of lung cancer diagnosis in the NLST participant table (screen year = "
@@ -116,7 +117,7 @@ METHODS = [
     "was the intercept with the slope fixed at 1; the observed-to-expected ratio was the number of malignant nodules divided by the sum of "
     "predicted probabilities. CIs came from 2000 participant-level bootstrap samples. Decision curves (Eq. 4) were computed at threshold "
     "probabilities from 1% to 30%. To show how the curves change at screening prevalence, the independent cohort was also reweighted to 1% and 2% "
-    "malignancy, with recalibrated probabilities; these curves are illustrative only.",
+    "malignancy, with recalibrated probabilities (Table S10, settings d and e); these values are illustrative only.",
     "**S9. Longitudinal analysis (exploratory).** For LUNA25 nodules annotated at two or more screens, the first and last examinations were paired. "
     "The volume growth rate per year, with Δ*t* the interval in years and *V* the automatic volume (Eq. S4) in mm³, was",
     ("growth", "S6"),
@@ -139,13 +140,13 @@ for item in METHODS:
 
 heading(d, "Supplementary Tables", 1)
 # S1 overlap
-O = R["nlst_overlap"]; no = R["nlst_overlap_n"]
+O = {k: v for k, v in X["nlst_overlap"].items() if isinstance(v, dict) and "auc" in v}; no = R["nlst_overlap_n"]
 table(d, ["Model", "AUROC (95% CI)", "Difference from CNN (95% CI); p"], [[NAME.get(k, k), ac(O[k]), dif(O[k])] for k in O], [4.5, 4.5, 6.0],
       f"**Table S1** NLST participants who were also in LUNA25 ({no['participants']} participants, {no['n']} nodules, {no['malig']} malignant)",
       "These participants contributed CT examinations to model development; their nodules were annotated separately by the NLST-Sybil, NLSTSeg, "
       "and LIDC-annot-NLST501 projects. The results are not an independent test and are shown for completeness. " + AB)
 # S2 prediagnostic
-QP = R["nlst_prediagnostic"]; nq = R["nlst_prediagnostic_n"]
+QP = {k: v for k, v in X["nlst_prediagnostic"].items() if isinstance(v, dict) and "auc" in v}; nq = R["nlst_prediagnostic_n"]
 table(d, ["Model", "AUROC (95% CI)", "Difference from CNN (95% CI); p"], [[NAME.get(k, k), ac(QP[k]), dif(QP[k])] for k in QP], [4.5, 4.5, 6.0],
       f"**Table S2** Pre-diagnostic NLST-Sybil cancer locations versus benign nodules in independent participants ({nq['participants']} participants, "
       f"{nq['n']} nodules, {nq['malig']} pre-diagnostic locations)",
@@ -282,10 +283,17 @@ for sn, lab in (("nlst_independent_raw", "a. NLST independent, raw"), ("nlst_ind
     rows.append(["Treat all"] + [f"{ta[float(t)]:.3f}" for t in ("0.02", "0.05", "0.1", "0.2")])
     for k, v in r["models"].items():
         rows.append([NAME.get(k, k)] + [f"{v['at'][t]['nb']:.3f}" for t in ("0.02", "0.05", "0.1", "0.2")])
+for pi, lab in (("0.02", "d. NLST independent, recalibrated, reweighted"), ("0.01", "e. NLST independent, recalibrated, reweighted")):
+    r = X["dca_reweighted"][f"nlst_independent_platt_prev{pi}"]; rows.append([f"{lab} (prevalence {100 * r['prevalence_used']:.1f}%)", "", "", "", ""])
+    ta = dict(zip([round(t, 2) for t in r["thresholds"]], r["treat_all"]))
+    rows.append(["Treat all"] + [f"{ta[float(t)]:.4f}" for t in ("0.02", "0.05", "0.1", "0.2")])
+    for k, v in r["models"].items():
+        rows.append([NAME.get(k, k)] + [f"{v['at'][t]['nb']:.4f}" for t in ("0.02", "0.05", "0.1", "0.2")])
+rows = [[c.replace("-", "−") if c[:1] == "-" else c for c in r] for r in rows]
 bold = tuple(i for i, r in enumerate(rows) if r[1] == "")
 table(d, ["Setting / model", "2%", "5%", "10%", "20%"], rows, [7.6, 2.2, 2.2, 2.2, 2.2],
-      "**Table S10** Net benefit at selected threshold probabilities (data of Fig. S3; panels a–c use the same probabilities)",
-      "Treat none has a net benefit of 0. The case mix is enriched, so these values are illustrative and do not estimate benefit in screening. " + AB,
+      "**Table S10** Net benefit at selected threshold probabilities (a–c, data of Fig. S3; d–e, independent cohort reweighted to screening prevalence)",
+      "Treat none has a net benefit of 0. In d and e, sensitivity and specificity come from the independent cohort and the malignancy prevalence is set to 2% or 1%; probabilities were recalibrated on LUNA25 and shifted to that prevalence. The case mix is enriched, so these values are illustrative and do not estimate benefit in screening. " + AB,
       size=8, bold_rows=bold)
 # S11/S12 longitudinal
 L = json.load(open(f"{P}/longi_eval.json")); SG = json.load(open(f"{P}/subgroup_eval.json"))
@@ -303,6 +311,8 @@ table(d, ["Model", "AUROC (95% CI)", "Siamese network minus model (95% CI); p"],
 SGN = {"Diameter 6-8 mm": "Diameter 6–8 mm", "Diameter >= 8 mm": "Diameter ≥ 8 mm", "Interval <= 1.2 y": "Interval ≤ 1.2 years",
        "Interval > 1.2 y": "Interval > 1.2 years", "No growth (VDT > 600 d or shrinking)": "No growth (VDT > 600 days or shrinking)",
        "Growing (VDT <= 600 d)": "Growing (VDT ≤ 600 days)"}
+LF = L["ours_minus"]["Late fusion: CNN + change + growth"]
+SG["All"]["ours-lf"] = [LF["d"], LF["ci"][0], LF["ci"][1], LF["p"]]  # exact values of Table S11 (subgroup file stores them pre-rounded)
 rows = [[SGN.get(k, k), str(v["n"]), str(v["n_malig"]), f3(v["CNN last"]), f3(v["Late fusion"]), f3(v["Ours"]),
          f"{f3(v['ours-lf'][0])} ({f3(v['ours-lf'][1])}, {f3(v['ours-lf'][2])}); p = {v['ours-lf'][3]:.2f}"] for k, v in SG.items()]
 table(d, ["Subgroup", "Nodules", "Malignant", "CNN last", "Late fusion", "Siamese", "Siamese minus late fusion (95% CI); p"], rows,
@@ -315,6 +325,20 @@ rows = [["CNN (first seed)", f3(CL["CNN"])], ["Age, sex, race, smoking status", 
 table(d, ["Model", "AUROC"], rows, [9.0, 4.0], "**Table S13** Demographic and smoking variables in LUNA25 cross-validation (exploratory)",
       f"Current smokers at enrollment: {100 * CL['smoking_rate_malig_vs_benign'][0]:.1f}% of participants with malignant and "
       f"{100 * CL['smoking_rate_malig_vs_benign'][1]:.1f}% with benign nodules. " + AB)
+
+SS = X["single_seed_vs_ft"]; rows = []
+for c, lab in (("luna25", "LUNA25 cross-validation"), ("nlst_independent", "NLST independent cohort")):
+    rows.append([lab, "", "", ""])
+    for sn, v in SS.items():
+        ref = f"CNN {sn}"
+        rows.append([f"CNN {sn}", ac(v[c][ref]), dif(v[c]["FMCIB fully fine-tuned"], "diff_vs_" + ref), dif(v[c]["CT-FM fully fine-tuned"], "diff_vs_" + ref)])
+bold = tuple(i for i, r in enumerate(rows) if r[1] == "")
+table(d, ["Cohort / CNN seed", "AUROC (95% CI)", "Minus FMCIB fully fine-tuned (95% CI); p", "Minus CT-FM fully fine-tuned (95% CI); p"], rows,
+      [3.6, 3.4, 4.6, 4.6], "**Table S14** Single CNN seeds versus the fully fine-tuned foundation models",
+      "Each row is one CNN seed: five fold models, as for the fully fine-tuned foundation models, which were trained once per fold. The primary CNN "
+      f"averaged three seeds. Foundation model AUROCs: FMCIB {f3(SS['seed 1']['luna25']['FMCIB fully fine-tuned']['auc'])} and CT-FM "
+      f"{f3(SS['seed 1']['luna25']['CT-FM fully fine-tuned']['auc'])} in cross-validation; {f3(SS['seed 1']['nlst_independent']['FMCIB fully fine-tuned']['auc'])} "
+      f"and {f3(SS['seed 1']['nlst_independent']['CT-FM fully fine-tuned']['auc'])} in testing. Paired participant-level bootstrap. " + AB, size=8, bold_rows=bold)
 
 heading(d, "Supplementary Figures", 1)
 d.add_picture(f"{H}/figures/Figure_S1.png", width=Cm(16))

@@ -31,18 +31,18 @@ a.axhline(yl[4] - 0.5, color="#999999", lw=0.6, ls=(0, (2, 2)))
 a.axvline(L["CNN"]["auc"], color="#2a78d6", lw=0.6, ls=(0, (1, 2))); a.axvline(N["CNN"]["auc"], color="#c23b6a", lw=0.6, ls=(0, (1, 2)))
 a.grid(axis="x", color="#eeeeee", lw=0.5); [a.spines[s].set_visible(False) for s in ("top", "right")]
 a.plot([], [], "o", color="#2a78d6", label="LUNA25 cross-validation"); a.plot([], [], "s", color="#c23b6a", mfc="white", label="NLST independent cohort")
-a.legend(fontsize=6.6, frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.13), ncol=2, handletextpad=0.2)
+a.legend(fontsize=6.6, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.115), ncol=2, handletextpad=0.2)
 a.set_title("a", loc="left", fontsize=10, fontweight="bold", x=-0.75)
 fr = [0, 1, 2, 3]
 cnn = [G["LUNA25_5fold_OOF"][f"G7 {p}% training"] for p in (10, 25, 50)] + [G["LUNA25_5fold_OOF"]["CNN"]]
 for name, pts, c, mk, ls in (("Compact CNN", cnn, "#2a78d6", "o", "-"),
-                            ("FMCIB frozen (original configuration)", [C["C10"]["FMCIB frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#d9622b", "s", (0, (5, 2))),
-                            ("CT-FM frozen (original configuration)", [C["C10"]["CT-FM frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#1a8a5f", "^", (0, (1, 1.2)))):
+                            ("FMCIB frozen\n(original configuration)", [C["C10"]["FMCIB frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#d9622b", "s", (0, (5, 2))),
+                            ("CT-FM frozen\n(original configuration)", [C["C10"]["CT-FM frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#1a8a5f", "^", (0, (1, 1.2)))):
     pts = [dict(p, auc=p.get("auc", p.get("auc_mean_over_reps"))) for p in pts]
     m_ = [p["auc"] for p in pts]; lo = [p["auc"] - p["ci"][0] for p in pts]; hi = [p["ci"][1] - p["auc"] for p in pts]
     b.errorbar(fr, m_, yerr=[lo, hi], color=c, marker=mk, ls=ls, ms=4.5, lw=1.3, capsize=2, label=name, mfc=c if mk == "o" else "white", mew=1.1)
 b.set_xticks(fr); b.set_xticklabels(["10%", "25%", "50%", "100%"]); b.set_xlim(-0.3, 3.3)
 b.set_xlabel("Training fraction"); b.tick_params(axis="x", labelsize=7.5); b.set_ylabel("Out-of-fold AUROC (95% CI)"); b.set_ylim(0.6, 0.92)
 b.grid(color="#eeeeee", lw=0.5); [b.spines[s].set_visible(False) for s in ("top", "right")]
-b.legend(fontsize=6.8, frameon=False, loc="lower right"); b.set_title("b", loc="left", fontsize=10, fontweight="bold")
+b.legend(fontsize=6.4, frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.17), ncol=1, handlelength=2.2); b.set_title("b", loc="left", fontsize=10, fontweight="bold")
 fig.tight_layout(w_pad=1.5); save(fig, "Figure_4")
