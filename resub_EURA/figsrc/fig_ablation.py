@@ -1,0 +1,49 @@
+"""Figure 4: ablation and learning curve. Numbers are read from the scored result files only:
+revision_EURA/results/rev_gpu_G1G2G7.json (G1, G2, G7), rev_cpu.json (C10 frozen-FM learning curve) and paper_stats.json.
+Arms that are still running (G3, G5, G6, G8) are added automatically when their scored JSON appears in OPTIONAL.
+Writes figures/Figure_4.*"""
+import os, sys, json, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figcommon import save, P, plt
+RES = f"{P}/revision_EURA/results"
+G = json.load(open(f"{RES}/rev_gpu_G1G2G7.json")); C = json.load(open(f"{RES}/rev_cpu.json")); R = json.load(open(f"{P}/paper_stats.json"))
+OPTIONAL = [f"{RES}/rev_gpu_G3.json", f"{RES}/rev_gpu_G8.json", f"{RES}/rev_gpu_G5.json", f"{RES}/rev_gpu_G6.json"]
+L, N = dict(G["LUNA25_5fold_OOF"]), dict(G["NLST_independent"])
+for k in ("FMCIB frozen", "CT-FM frozen", "FMCIB fine-tuned", "CT-FM fine-tuned"): L[k] = R["luna25"][k]; N[k] = R["nlst_independent"][k]
+rows = [("CNN", "Compact CNN, 32 mm, full augmentation (reference)"), ("G1 jitter only", "G1: ±4-voxel shift only"),
+        ("G1 no augmentation", "G1: no augmentation"), ("G2 crop 50 mm", "G2: 50-mm cube"), ("G2 crop 64 mm", "G2: 64-mm cube (no shift possible)"),
+        ("FMCIB frozen", "FMCIB frozen, 50 mm (submitted)"), ("FMCIB fine-tuned", "FMCIB last block, 50 mm (submitted)"),
+        ("CT-FM frozen", "CT-FM frozen, 64 mm (submitted)"), ("CT-FM fine-tuned", "CT-FM last block, 64 mm (submitted)")]
+for f in OPTIONAL:
+    if os.path.exists(f):
+        o = json.load(open(f))
+        for k in o["LUNA25_5fold_OOF"]:
+            if isinstance(o["LUNA25_5fold_OOF"][k], dict) and k not in L:
+                L[k] = o["LUNA25_5fold_OOF"][k]; N[k] = o["NLST_independent"].get(k); rows.append((k, k))
+fig, (a, b) = plt.subplots(1, 2, figsize=(6.85, 4.1), gridspec_kw=dict(width_ratios=[1.55, 1]))
+yl = np.arange(len(rows))[::-1]
+for (k, lab), yy in zip(rows, yl):
+    for blk, off, c, mk, mf in ((L, 0.17, "#2a78d6", "o", None), (N, -0.17, "#c23b6a", "s", "white")):
+        r = blk.get(k)
+        if not r: continue
+        a.errorbar(r["auc"], yy + off, xerr=[[r["auc"] - r["ci"][0]], [r["ci"][1] - r["auc"]]], fmt=mk, color=c, mfc=mf or c, ms=4.5, mew=1.1, elinewidth=1, capsize=0)
+a.set_yticks(yl); a.set_yticklabels([l for _, l in rows], fontsize=6.6); a.set_xlim(0.6, 1.0); a.set_xlabel("AUROC (95% CI)")
+a.axhline(yl[4] - 0.5, color="#999999", lw=0.6, ls=(0, (2, 2)))
+a.axvline(L["CNN"]["auc"], color="#2a78d6", lw=0.6, ls=(0, (1, 2))); a.axvline(N["CNN"]["auc"], color="#c23b6a", lw=0.6, ls=(0, (1, 2)))
+a.grid(axis="x", color="#eeeeee", lw=0.5); [a.spines[s].set_visible(False) for s in ("top", "right")]
+a.plot([], [], "o", color="#2a78d6", label="LUNA25 cross-validation"); a.plot([], [], "s", color="#c23b6a", mfc="white", label="NLST independent cohort")
+a.legend(fontsize=6.6, frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.13), ncol=2, handletextpad=0.2)
+a.set_title("a", loc="left", fontsize=10, fontweight="bold", x=-0.75)
+fr = [0, 1, 2, 3]
+cnn = [G["LUNA25_5fold_OOF"][f"G7 {p}% training"] for p in (10, 25, 50)] + [G["LUNA25_5fold_OOF"]["CNN"]]
+for name, pts, c, mk, ls in (("Compact CNN", cnn, "#2a78d6", "o", "-"),
+                            ("FMCIB frozen", [C["C10"]["FMCIB frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#d9622b", "s", (0, (5, 2))),
+                            ("CT-FM frozen", [C["C10"]["CT-FM frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#1a8a5f", "^", (0, (1, 1.2)))):
+    pts = [dict(p, auc=p.get("auc", p.get("auc_mean_over_reps"))) for p in pts]
+    m_ = [p["auc"] for p in pts]; lo = [p["auc"] - p["ci"][0] for p in pts]; hi = [p["ci"][1] - p["auc"] for p in pts]
+    b.errorbar(fr, m_, yerr=[lo, hi], color=c, marker=mk, ls=ls, ms=4.5, lw=1.3, capsize=2, label=name, mfc=c if mk == "o" else "white", mew=1.1)
+b.set_xticks(fr); b.set_xticklabels(["10%", "25%", "50%", "100%"]); b.set_xlim(-0.3, 3.3)
+b.set_xlabel("Training fraction"); b.tick_params(axis="x", labelsize=7.5); b.set_ylabel("Out-of-fold AUROC (95% CI)"); b.set_ylim(0.6, 0.92)
+b.grid(color="#eeeeee", lw=0.5); [b.spines[s].set_visible(False) for s in ("top", "right")]
+b.legend(fontsize=6.8, frameon=False, loc="lower right"); b.set_title("b", loc="left", fontsize=10, fontweight="bold")
+fig.tight_layout(w_pad=1.5); save(fig, "Figure_4")
