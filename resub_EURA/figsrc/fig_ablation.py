@@ -1,5 +1,5 @@
 """Figure 4: ablation and learning curve. Numbers are read from the scored result files only:
-revision_EURA/results/rev_gpu_G1G2G7.json (G1, G2, G7), rev_cpu.json (C10 frozen-FM learning curve) and paper_stats.json.
+revision_EURA/results/rev_gpu_G1G2G7.json (G1, G2, G7), rev_cpu.json (frozen-FM learning curve) and paper_stats.json.
 Arms G3, G5, G6 and G8 come from rev_gpu_G3G8.json.
 Writes figures/Figure_4.*"""
 import os, sys, json, numpy as np
@@ -11,8 +11,8 @@ L, N = dict(G["LUNA25_5fold_OOF"]), dict(G["NLST_independent"])
 for k in ("FMCIB frozen", "CT-FM frozen", "FMCIB fine-tuned", "CT-FM fine-tuned"): L[k] = R["luna25"][k]; N[k] = R["nlst_independent"][k]
 rows = [("CNN", "Compact CNN, 32 mm, full augmentation (reference)"), ("G1 jitter only", "G1: ±4-voxel shift only"),
         ("G1 no augmentation", "G1: no augmentation"), ("G2 crop 50 mm", "G2: 50-mm cube"), ("G2 crop 64 mm", "G2: 64-mm cube (no shift possible)"),
-        ("FMCIB frozen", "FMCIB frozen, 50 mm (submitted)"), ("FMCIB fine-tuned", "FMCIB last block, 50 mm (submitted)"),
-        ("CT-FM frozen", "CT-FM frozen, 64 mm (submitted)"), ("CT-FM fine-tuned", "CT-FM last block, 64 mm (submitted)")]
+        ("FMCIB frozen", "FMCIB frozen, 50 mm (original configuration)"), ("FMCIB fine-tuned", "FMCIB last block, 50 mm (original)"),
+        ("CT-FM frozen", "CT-FM frozen, 64 mm (original configuration)"), ("CT-FM fine-tuned", "CT-FM last block, 64 mm (original)")]
 F = json.load(open(f"{RES}/rev_gpu_G3G8.json")); FL, FN = F["LUNA25_OOF_ref_CNN"], F["NLST_ref_CNN"]
 for k, lab in (("G3a FMCIB official 64 mm", "G3a: FMCIB frozen, 64 mm, official scaling"), ("G3b FMCIB augmented probe", "G3b: FMCIB frozen, augmented features"),
                ("G3a CT-FM 32 mm", "G3a: CT-FM frozen, 32 mm"), ("G5 FMCIB full fine-tuning", "G5: FMCIB full fine-tuning"),
@@ -36,8 +36,8 @@ a.set_title("a", loc="left", fontsize=10, fontweight="bold", x=-0.75)
 fr = [0, 1, 2, 3]
 cnn = [G["LUNA25_5fold_OOF"][f"G7 {p}% training"] for p in (10, 25, 50)] + [G["LUNA25_5fold_OOF"]["CNN"]]
 for name, pts, c, mk, ls in (("Compact CNN", cnn, "#2a78d6", "o", "-"),
-                            ("FMCIB frozen", [C["C10"]["FMCIB frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#d9622b", "s", (0, (5, 2))),
-                            ("CT-FM frozen", [C["C10"]["CT-FM frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#1a8a5f", "^", (0, (1, 1.2)))):
+                            ("FMCIB frozen (original configuration)", [C["C10"]["FMCIB frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#d9622b", "s", (0, (5, 2))),
+                            ("CT-FM frozen (original configuration)", [C["C10"]["CT-FM frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#1a8a5f", "^", (0, (1, 1.2)))):
     pts = [dict(p, auc=p.get("auc", p.get("auc_mean_over_reps"))) for p in pts]
     m_ = [p["auc"] for p in pts]; lo = [p["auc"] - p["ci"][0] for p in pts]; hi = [p["ci"][1] - p["auc"] for p in pts]
     b.errorbar(fr, m_, yerr=[lo, hi], color=c, marker=mk, ls=ls, ms=4.5, lw=1.3, capsize=2, label=name, mfc=c if mk == "o" else "white", mew=1.1)

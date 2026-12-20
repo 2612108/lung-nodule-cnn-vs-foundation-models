@@ -1,5 +1,6 @@
-"""Figure 3: ROC curves (data as in the submitted Fig. 2, restyled after review: every line has its own colour, dash pattern and
-marker so it stays readable in grayscale; the chance diagonal is a light dotted line; the radiologist diameter is dark and dashed).
+"""Figure 3: ROC curves of the primary comparison (compact CNN vs fully fine-tuned FMCIB and CT-FM) with the best frozen configuration of
+each foundation model (chosen by LUNA25 out-of-fold AUROC, rev_primary.json) and automatic size; panel d adds the Brock model and the
+radiologist diameter. Every line has its own colour, dash pattern and marker (grayscale-readable).
 Reads the saved predictions only. Writes figures/Figure_3.*"""
 import os, sys, json, numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -7,26 +8,37 @@ from figcommon import save, P, plt
 from sklearn.metrics import roc_curve, roc_auc_score
 EXP = os.path.expanduser("~/paper_pathology/exp")
 sig = lambda x: 1 / (1 + np.exp(-x))
-STY = {"Compact CNN": ("#2a78d6", "-", "o", 2.0), "FMCIB frozen": ("#d9622b", "-", "s", 1.2), "FMCIB fine-tuned": ("#d9622b", (0, (5, 2)), "D", 1.2),
-       "CT-FM frozen": ("#1a8a5f", "-", "^", 1.2), "CT-FM fine-tuned": ("#1a8a5f", (0, (5, 2)), "v", 1.2),
+STY = {"Compact CNN": ("#2a78d6", "-", "o", 2.0), "FMCIB fully fine-tuned": ("#d9622b", "-", "s", 1.3), "CT-FM fully fine-tuned": ("#1a8a5f", "-", "^", 1.3),
+       "FMCIB frozen, best": ("#d9622b", (0, (5, 2)), "D", 1.1), "CT-FM frozen, best": ("#1a8a5f", (0, (5, 2)), "v", 1.1),
        "Size (automatic)": ("#555555", (0, (1, 1.2)), "x", 1.2), "Brock model": ("#111111", (0, (6, 2, 1, 2)), "P", 1.4),
        "Diameter (NLST radiologist)": ("#7a3b8f", (0, (3, 1.5)), "*", 1.3)}
+PRJ = json.load(open(f"{P}/revision_EURA/results/rev_primary.json")); PD = f"{P}/revision_EURA/preds"
+FILE = {"FMCIB frozen, 32 mm": "G3a_fmcib_off32", "FMCIB frozen, 50 mm": "G3a_fmcib_off50", "FMCIB frozen, 64 mm": "G3a_fmcib_off64",
+        "FMCIB frozen, augmented features": "G3b_fmcib_aug8", "CT-FM frozen, 32 mm": "G3a_ctfm_32", "CT-FM frozen, 48 mm": "G3a_ctfm_48",
+        "CT-FM frozen, augmented features": "G3b_ctfm_aug8"}
+def best(fm):
+    k = PRJ["selection_frozen_best"][fm]["chosen"]; assert k in FILE, k  # the original configuration is never the best one here
+    return np.load(f"{PD}/{FILE[k]}_oof.npy"), np.load(f"{PD}/{FILE[k]}_nlst.npy")
 m = np.load(f"{EXP}/luna25_meta.npz", allow_pickle=True); y = m["label"].astype(int)
+fb, cb = best("FMCIB"), best("CT-FM")
 L = {"Compact CNN": np.mean([np.load(f"{EXP}/preds/luna25_{t}_oof.npy") for t in ("cvck", "cv_s1", "cv_s2")], 0),
-     "FMCIB frozen": np.load(f"{P}/feats/fmcib_oof_nested.npy"), "FMCIB fine-tuned": sig(np.load(f"{P}/feats/ft_fmcib_oof.npy")).mean(0),
-     "CT-FM frozen": np.load(f"{P}/feats/ctfm_l4_oof_nested.npy"), "CT-FM fine-tuned": sig(np.load(f"{P}/feats/ft_ctfm_oof.npy")).mean(0),
-     "Size (automatic)": np.cbrt(np.load(f"{P}/feats/auto_vol.npy"))}
+     "FMCIB fully fine-tuned": np.load(f"{PD}/G5_fmcib_full_oof.npy"), "CT-FM fully fine-tuned": np.load(f"{PD}/G5_ctfm_full_oof.npy"),
+     "FMCIB frozen, best": fb[0], "CT-FM frozen, best": cb[0], "Size (automatic)": np.cbrt(np.load(f"{P}/feats/auto_vol.npy"))}
 M = pd.read_csv(f"{P}/feats/nlst_meta.csv", dtype={"PatientID": str}); Z = np.load(f"{P}/feats/nlst_scores.npz")
 pre = pd.read_csv(f"{P}/feats/nlst_meta_time.csv").prediag.values
-key = {"Compact CNN": "CNN", "FMCIB frozen": "FMCIB frozen + LR", "FMCIB fine-tuned": "FMCIB fine-tuned (last block)",
-       "CT-FM frozen": "CT-FM frozen + LR", "CT-FM fine-tuned": "CT-FM fine-tuned (last block)", "Size (automatic)": "Size (automatic)"}
-NS = {k: Z[v] for k, v in key.items()}
+NS = {"Compact CNN": Z["CNN"], "FMCIB fully fine-tuned": np.load(f"{PD}/G5_fmcib_full_nlst.npy"), "CT-FM fully fine-tuned": np.load(f"{PD}/G5_ctfm_full_nlst.npy"),
+      "FMCIB frozen, best": fb[1], "CT-FM frozen, best": cb[1], "Size (automatic)": Z["Size (automatic)"]}
 ind = (M.label.values >= 0) & ~pre & ~M.in_luna25.values; lidc = ind & (M.source == "lidc_annot_nlst501").values
 B = M[["aid"]].merge(pd.read_csv(f"{P}/feats/nlst_brock.csv"), on="aid", how="left")
 bm = B.matched.fillna(False).values.astype(bool) & np.isfinite(B.brock.values.astype(float)); selb = ind & bm
-SB = {k: NS[k][selb] for k in ("Compact CNN", "FMCIB frozen", "CT-FM frozen")}; SB["Brock model"] = B.brock.values[selb]
+SB = {k: NS[k][selb] for k in ("Compact CNN", "FMCIB fully fine-tuned", "CT-FM fully fine-tuned")}; SB["Brock model"] = B.brock.values[selb]
 SB["Diameter (NLST radiologist)"] = B.size_mm.values[selb]
-R = json.load(open(f"{P}/paper_stats.json")); assert abs(roc_auc_score(M.label.values[selb], SB["Brock model"]) - R["nlst_brock"]["Brock model"]["auc"]) < 1e-9
+# consistency with the scored JSON
+assert abs(roc_auc_score(M.label.values[ind], NS["CT-FM fully fine-tuned"][ind]) - PRJ["nlst_independent"]["CT-FM fully fine-tuned"]["auc"]) < 1e-9
+assert abs(roc_auc_score(y, L["FMCIB frozen, best"]) - PRJ["luna25"]["FMCIB frozen, best"]["auc"]) < 1e-9
+assert abs(roc_auc_score(M.label.values[selb], SB["Brock model"]) - PRJ["linked"]["Brock model"]["auc"]) < 1e-9
+LAB = {"FMCIB frozen, best": "FMCIB frozen (" + PRJ["selection_frozen_best"]["FMCIB"]["chosen"].split(", ", 1)[1] + ")",
+       "CT-FM frozen, best": "CT-FM frozen (" + PRJ["selection_frozen_best"]["CT-FM"]["chosen"].split(", ", 1)[1] + ")"}
 
 
 def panel(ax, yy, S, title):
@@ -34,8 +46,8 @@ def panel(ax, yy, S, title):
     for k, s in S.items():
         fpr, tpr, _ = roc_curve(yy, s); c, ls, mk, lw = STY[k]
         idx = [int(np.searchsorted(fpr, q)) for q in (0.05, 0.15, 0.3, 0.5, 0.75)]
-        ax.plot(fpr, tpr, color=c, ls=ls, lw=lw, label=k, marker=mk, markevery=[min(i, len(fpr) - 1) for i in idx], ms=4.2,
-                mfc="white" if "fine" in k or k == "Size (automatic)" else c, mew=1.0, zorder=3 if k == "Compact CNN" else 2)
+        ax.plot(fpr, tpr, color=c, ls=ls, lw=lw, label=LAB.get(k, k), marker=mk, markevery=[min(i, len(fpr) - 1) for i in idx], ms=4.2,
+                mfc="white" if "frozen" in k or k == "Size (automatic)" else c, mew=1.0, zorder=3 if k == "Compact CNN" else 2)
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.set_aspect("equal"); ax.set_xticks([0, 0.5, 1]); ax.set_yticks([0, 0.5, 1])
     ax.set_xlabel("1 − specificity"); ax.set_ylabel("Sensitivity"); ax.set_title(title, fontsize=8.5, loc="left")
     ax.grid(color="#eeeeee", lw=0.5); [ax.spines[s].set_visible(False) for s in ("top", "right")]

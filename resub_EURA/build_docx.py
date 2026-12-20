@@ -1,6 +1,6 @@
 """Build the European Radiology RESUBMISSION files (new manuscript after EURA-D-26-05973) from manuscript_src.md and the frozen
 result files. Never writes outside ~/paper_fm/resub_EURA.
-  inputs : ~/paper_fm/paper_stats.json (submitted analysis, R), revision_EURA/results/rev_cpu.json (C1-C11, C),
+  inputs : ~/paper_fm/paper_stats.json (original analysis, R), revision_EURA/results/rev_cpu.json (C1-C11, C),
            revision_EURA/results/rev_gpu_G1G2G7.json (G1, G2, G7, G)
   outputs: out/Manuscript.docx (blinded; tables and legends after the references), out/Title_page.docx, out/Tables.docx,
            out/Figure_1..6.{tif,eps}; word counts and the list of pending [[...]] placeholders are printed.
@@ -24,8 +24,8 @@ from omml import eq_paragraph, EQ
 H = os.path.dirname(os.path.abspath(__file__)); P = os.path.dirname(H); OUT = f"{H}/out"; os.makedirs(OUT, exist_ok=True)
 RES = f"{P}/revision_EURA/results"
 R = json.load(open(f"{P}/paper_stats.json")); C = json.load(open(f"{RES}/rev_cpu.json")); G = json.load(open(f"{RES}/rev_gpu_G1G2G7.json"))
-F = json.load(open(f"{RES}/rev_gpu_G3G8.json"))
-SRCS = {"R": R, "C": C, "G": G, "F": F}
+F = json.load(open(f"{RES}/rev_gpu_G3G8.json")); Q = json.load(open(f"{RES}/rev_primary.json"))
+SRCS = {"R": R, "C": C, "G": G, "F": F, "Q": Q}
 SRC = open(f"{H}/manuscript_src.md").read()
 VERSION = "Claude Opus 5.5 (Anthropic)"
 
@@ -56,7 +56,9 @@ att = C["C11"]["linked_attenuation"]
 DERIVED = {"prediag_overlap": str(R["flow"]["prediag_excluded"] - R["nlst_prediagnostic_n"]["malig"]),
            "C7frac": C["C7"]["luna25_malignant"]["prediagnostic"] / C["C7"]["luna25_malignant"]["total"],
            "brockprev": R["nlst_brock_n"]["malig"] / R["nlst_brock_n"]["n"],
-           "c11subsolid": str(att.get("NS", 0) + att.get("PS", 0)), "c11att": str(sum(att.values()))}
+           "c11subsolid": str(att.get("NS", 0) + att.get("PS", 0)), "c11att": str(sum(att.values())),
+           # parameter ratios from the logged trainable-parameter counts (rev_ft_log.jsonl) and the CNN count (ESM Table S3)
+           "sideagree": f"{100 * R['nlst_brock_features']['lobe_side_agreement']:.0f}%", "ratio_ctfm": str(round(77761505 / 213345)), "ratio_fmcib": str(round(184481921 / 213345))}
 
 
 def placeholder(m):
@@ -70,6 +72,9 @@ def placeholder(m):
             base, lab = path.rsplit("|", 1); src = base.split("/")[-1]; return str(get("/".join(base.split("/")[:-1]))[f"{src}|{lab}"])
         return str(get(path))
     if kind in ("f0", "f1", "f2", "f3"): return fx(get(path), int(kind[1]))
+    if kind == "p": return pfmt(get(path))
+    if kind == "dd":  # absolute AUROC difference, three decimals
+        return f3(abs(get(path)))
     r = get(path) if not model else get(path)[model]
     if kind in ("a", "a1"): return f3(auc_of(r))
     if kind == "aci": return f"{f3(auc_of(r))} ({ci(r['ci'])})"
@@ -258,46 +263,57 @@ def build_tables(d):
     # Table 2: models compared
     rows = [["Compact CNN (CompactRes3D)", "32 mm; 32³", "−1000 to 400 HU, clipped", "0.21 / 0.21", "Shift ±4 voxels, flips, 90° rotations, noise, brightness and contrast",
              "60 epochs; batch 32; AdamW, LR 10⁻³", "None (inherited settings)"],
-            ["FMCIB frozen", "50 mm; 50³", "clip((HU + 1024)/4096, 0, 1)§", "184 / 0.004", "None", "Logistic regression", "C by inner 4-fold CV"],
-            ["FMCIB last block", "50 mm; 50³", "As above§", "184 / 36.7", "None (cached features)", "15 epochs; AdamW, LR 10⁻⁵ (block), 10⁻³ (head)", "None"],
-            ["FMCIB full fine-tuning (G5)", "50 mm; 50³", "Official†", "184 / 184", "As compact CNN", "15 epochs; batch 16; AdamW, LR 10⁻⁵", "LR grid {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on inner validation"],
-            ["CT-FM frozen", "64 mm; 64³", "clip((HU + 1024)/3072, 0, 1)", "77.8 / 0.0005", "None", "Logistic regression", "C by inner 4-fold CV"],
-            ["CT-FM last block", "64 mm; 64³", "As above", "77.8 / 14.2", "None (cached features)", "15 epochs; AdamW, LR 10⁻⁵ (block), 10⁻³ (head)", "None"],
+            ["FMCIB frozen, original configuration", "50 mm; 50³", "clip((HU + 1024)/4096, 0, 1)§", "184 / 0.004", "None", "Logistic regression", "C by inner 4-fold CV"],
+            ["FMCIB last block, original configuration", "50 mm; 50³", "As above§", "184 / 36.7", "None (cached features)", "15 epochs; AdamW, LR 10⁻⁵ (block), 10⁻³ (head)", "None"],
+            ["FMCIB full fine-tuning (G5; primary)", "50 mm; 50³", "Official†", "184 / 184", "As compact CNN", "15 epochs; batch 16; AdamW, LR 10⁻⁵", "LR grid {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on inner validation"],
+            ["CT-FM frozen, original configuration", "64 mm; 64³", "clip((HU + 1024)/3072, 0, 1)", "77.8 / 0.0005", "None", "Logistic regression", "C by inner 4-fold CV"],
+            ["CT-FM last block, original configuration", "64 mm; 64³", "As above", "77.8 / 14.2", "None (cached features)", "15 epochs; AdamW, LR 10⁻⁵ (block), 10⁻³ (head)", "None"],
             ["CT-FM LoRA (G6)", "64 mm; 64³", "As above", "79.2 / 1.4", "As compact CNN", "Rank 8, last two stages; 15 epochs; batch 16; AdamW, LR 10⁻³", "LR grid {10⁻⁴, 3·10⁻⁴, 10⁻³} on inner validation"],
-            ["CT-FM full fine-tuning (G5)", "64 mm; 64³", "As above", "77.8 / 77.8", "As compact CNN", "15 epochs; batch 16; AdamW, LR 10⁻⁴", "LR grid {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on inner validation"],
+            ["CT-FM full fine-tuning (G5; primary)", "64 mm; 64³", "As above", "77.8 / 77.8", "As compact CNN", "15 epochs; batch 16; AdamW, LR 10⁻⁴", "LR grid {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on inner validation"],
             ["LUNA25 baseline (G8)", "50 mm; 64³", "−1000 to 400 HU, clipped", "12.3 / 12.3", "Rotation ±20°, translation", "10 epochs; batch 32; Adam, LR 10⁻⁴", "None (published recipe)"]]
     table(d, ["Model", "Input (field; voxels)", "Intensity scaling", "Parameters, total / trained (million)", "Augmentation", "Training", "Tuning"],
           rows, [3.1, 1.9, 2.6, 2.1, 2.8, 2.9, 2.4],
           "**Table 2** Models compared",
           "All inputs were resampled to 1-mm voxels and centered on the annotation; voxels outside the scan were set to −1024 HU. Trained models "
           "used five participant-level folds, three seeds, and the checkpoint with the highest inner-validation AUROC. Frozen models train only a "
-          "logistic regression on 4096 (FMCIB) or 512 (CT-FM) features. §Submitted analysis, following an earlier release of the FMCIB package. "
+          "logistic regression on 4096 (FMCIB) or 512 (CT-FM) features. §Original configuration, following an earlier release of the FMCIB package; frozen models were also re-extracted at 32–64 mm with the official scaling (G3a). "
           "†(max(HU, −1024) + 1024)/3072, used in ablation G3 and in G5. LR, learning rate; LoRA, low-rank adaptation; " + ABBR_T, size=7.5)
 
-    # Table 3: discrimination
-    L, I, O, OP = R["luna25"], R["nlst_independent"], R["luna25_op90"], R["nlst_independent_op90"]
+    # Table 3: discrimination (primary comparison first)
+    QL, QN, QO, QP = Q["luna25"], Q["nlst_independent"], Q["luna25_op90"], Q["nlst_independent_op90"]
     def sc(r, k): c = r[k + "_ci"]; return f"{pct(r[k])} ({100 * c[0]:.1f}, {100 * c[1]:.1f})"
-    rows = []
-    for k in ("CNN", "FMCIB frozen", "FMCIB fine-tuned", "CT-FM frozen", "CT-FM fine-tuned", "Size (automatic)"):
-        rows.append([NAME.get(k, k), ac(L[k]), dd(L[k].get("diff_vs_CNN")) if k != "CNN" else "Reference", sc(O[k], "spec") if k in O else "–",
-                     ac(I[k]), dd(I[k].get("diff_vs_CNN")) if k != "CNN" else "Reference",
-                     f"{sc(OP[k], 'sens')} / {sc(OP[k], 'spec')}" if k in OP else "–"])
-    FL, FN = F["LUNA25_OOF_ref_CNN"], F["NLST_ref_CNN"]
-    for k, lab in (("G3a FMCIB official 50 mm", "FMCIB frozen, official scaling (G3)"), ("G5 FMCIB full fine-tuning", "FMCIB full fine-tuning (G5)"),
-                   ("G5 CT-FM full fine-tuning", "CT-FM full fine-tuning (G5)"), ("G6 CT-FM LoRA", "CT-FM LoRA (G6)"),
-                   ("G8b LUNA25 baseline retrained", "LUNA25 baseline, retrained (G8b)")):
-        rows.append([lab, ac(FL[k]), dd(FL[k]["diff_vs_CNN"]), "–", ac(FN[k]), dd(FN[k]["diff_vs_CNN"]), "–"])
+    sel = Q["selection_frozen_best"]
+    LAB3 = {"CNN": "Compact CNN", "FMCIB fully fine-tuned": "FMCIB, full fine-tuning", "CT-FM fully fine-tuned": "CT-FM, full fine-tuning",
+            "FMCIB frozen, best": f"FMCIB frozen, {sel['FMCIB']['chosen'].split(', ', 1)[1]}", "CT-FM frozen, best": f"CT-FM frozen, {sel['CT-FM']['chosen'].split(', ', 1)[1]}",
+            "FMCIB frozen, original configuration": "FMCIB frozen", "FMCIB last block, original configuration": "FMCIB, last block",
+            "CT-FM frozen, original configuration": "CT-FM frozen", "CT-FM last block, original configuration": "CT-FM, last block",
+            "Size (automatic)": "Automatic size"}
+    def r3(k):
+        return [LAB3[k], ac(QL[k]), dd(QL[k].get("diff_vs_CNN")) if k != "CNN" else "Reference", sc(QO[k], "spec") if k in QO else "–",
+                ac(QN[k]), dd(QN[k].get("diff_vs_CNN")) if k != "CNN" else "Reference", f"{sc(QP[k], 'sens')} / {sc(QP[k], 'spec')}" if k in QP else "–"]
+    rows = [["A. Primary comparison", "", "", "", "", "", ""]] + [r3(k) for k in Q["primary"]]
+    rows += [["B. Best frozen configuration (secondary)", "", "", "", "", "", ""]] + [r3(k) for k in Q["secondary_best_frozen"]]
+    rows += [["C. Original configuration (secondary)", "", "", "", "", "", ""]] + [r3(k) for k in Q["original"]]
+    FL, FN = F["LUNA25_OOF_ref_CNN"], F["NLST_ref_CNN"]; k8 = "G8b LUNA25 baseline retrained"
+    rows += [["D. Other comparators", "", "", "", "", "", ""], r3("Size (automatic)"),
+             ["LUNA25 baseline, retrained in our folds", ac(FL[k8]), dd(FL[k8]["diff_vs_CNN"]), "–", ac(FN[k8]), dd(FN[k8]["diff_vs_CNN"]), "–"]]
     k = "G8a LUNA25 baseline released"
-    rows.append(["LUNA25 baseline, released weights (G8a)", "Not applicable‡", "–", "–", ac(FN[k]), dd(FN[k]["diff_vs_CNN"]), "–"])
+    rows.append(["LUNA25 baseline, released weights", "Not applicable‡", "–", "–", ac(FN[k]), dd(FN[k]["diff_vs_CNN"]), "–"])
     lu, ni = R["luna25_n"], R["nlst_independent_n"]
-    table(d, ["Model", "LUNA25 AUROC (95% CI)", "Difference from CNN (95% CI); p", "Specificity at 90% sensitivity (95% CI)",
-              "NLST AUROC (95% CI)", "Difference from CNN (95% CI); p", "Sensitivity / specificity at LUNA25 threshold (95% CI)"],
-          rows, [3.0, 2.3, 2.9, 2.2, 2.3, 2.9, 3.4],
+    hq = Q["holm_primary_nlst"]
+    table(d, ["Model", "LUNA25 AUROC (95% CI)", "CNN minus model (95% CI); p", "Specificity at 90% sensitivity (95% CI)",
+              "NLST AUROC (95% CI)", "CNN minus model (95% CI); p", "Sensitivity / specificity at LUNA25 threshold (95% CI)"],
+          rows, [3.4, 2.3, 2.9, 2.2, 2.3, 2.9, 3.4],
           f"**Table 3** Discrimination in LUNA25 cross-validation ({lu['participants']} participants, {lu['n']} annotations, {lu['malig']} malignant) "
           f"and in independent testing within the NLST ({ni['participants']} participants, {ni['n']} nodules, {ni['malig']} malignant)",
-          "LUNA25: pooled out-of-fold predictions (mean over seeds). NLST: mean of the fold and seed models, applied without recalibration or "
-          "threshold change. CIs and p values from paired participant-level bootstrap (2000 resamples). Fine-tuned, last block fine-tuned. "
-          "‡The released weights were trained on all of LUNA25. NLST, National Lung Screening Trial; " + ABBR_T, size=7.5)
+          "The primary comparison is the compact CNN versus each foundation model fully fine-tuned with the CNN augmentation, in the NLST cohort; "
+          f"Holm-adjusted p values: FMCIB {pfmt(hq['FMCIB fully fine-tuned']).replace('*', '')}, CT-FM {pfmt(hq['CT-FM fully fine-tuned']).replace('*', '')}. "
+          "Other rows are secondary. The best frozen configuration of each foundation model was chosen by LUNA25 out-of-fold AUROC among input sizes "
+          "and augmented features. The original configuration used FMCIB at 50 mm with clip((HU + 1024)/4096, 0, 1) and CT-FM at 64 mm. "
+          "LUNA25: pooled out-of-fold predictions (CNN, mean over three seeds). NLST: mean of the fold (and seed) models, applied without recalibration "
+          "or threshold change. CIs and p values from paired participant-level bootstrap (2000 resamples); positive differences favor the CNN. "
+          "‡The released weights were trained on all of LUNA25. NLST, National Lung Screening Trial; " + ABBR_T, size=7.0,
+          bold_rows=(0, 4, 7, 12))
 
     # Table 4: ablation
     GL, GN = G["LUNA25_5fold_OOF"], G["NLST_independent"]; C10 = C["C10"]
@@ -313,7 +329,7 @@ def build_tables(d):
     for mdl in ("FMCIB frozen", "CT-FM frozen"):
         for fr in ("1", "0.5", "0.25", "0.1"):
             r = C10[mdl][fr]
-            rows.append([mdl, "Submitted, all training participants" if fr == "1" else f"{float(fr) * 100:.0f}% of training participants (3 draws)",
+            rows.append([mdl + ", original configuration" if fr == "1" else mdl, "All training participants" if fr == "1" else f"{float(fr) * 100:.0f}% of training participants (3 draws)",
                          ac(r), "–", ac(R["nlst_independent"][mdl]) if fr == "1" else "–", dd(R["nlst_independent"][mdl]["diff_vs_CNN"], flip=True) if fr == "1" else "–"])
     FL, FN = F["LUNA25_OOF_ref_CNN"], F["NLST_ref_CNN"]
     def farm(k, lab, factor):
@@ -338,14 +354,15 @@ def build_tables(d):
           f"({ni['participants']} participants, {ni['n']} nodules). LoRA, low-rank adaptation; NLST, National Lung Screening Trial; " + ABBR_T,
           size=7.5, bold_rows=(0, 9, len(rows) - 5))
 
-    # Table 5: Brock comparison and calibration
-    A, T0, VA, VT = C["C5"]["linked_all"], C["C5"]["linked_T0"], C["C5"]["linked_all_vs_brock"], C["C5"]["linked_T0_vs_brock"]
-    CL = C["C4"]["nlst_linked_raw"]
+    # Table 5: Brock comparison and calibration (primary comparison)
+    A, T0, VA, VT = Q["linked"], Q["linked_T0"], Q["linked_vs_brock"], Q["linked_T0_vs_brock"]
+    CL = Q["calibration"]["nlst_linked_raw"]
+    LAB5 = dict(LAB3, **{"Diameter (NLST radiologist)": "Diameter (NLST radiologist)", "Brock model": "Brock model"})
     rows = []
-    for k in ("CNN", "FMCIB frozen", "FMCIB fine-tuned", "CT-FM frozen", "CT-FM fine-tuned", "Size (automatic)", "Diameter (NLST radiologist)", "Brock model"):
+    for k in Q["primary"] + Q["secondary_best_frozen"] + ["Diameter (NLST radiologist)", "Brock model"]:
         cal = CL.get(k)
-        rows.append([NAME.get(k, k), ac(A[k]), "Reference" if k == "Brock model" else dd(VA.get(k, {}).get("diff_vs_Brock model"), flip=True),
-                     ac(T0[k]), "Reference" if k == "Brock model" else dd(VT.get(k, {}).get("diff_vs_Brock model"), flip=True),
+        rows.append([LAB5[k], ac(A[k]), "Reference" if k == "Brock model" else (dd(VA[k]["diff_vs_Brock model"], flip=True) if k in VA else "–"),
+                     ac(T0[k]), "Reference" if k == "Brock model" else (dd(VT[k]["diff_vs_Brock model"], flip=True) if k in VT else "–"),
                      f"{cal['slope']:.2f} / {fx(cal['citl'], 2)} / {cal['brier']:.3f}" if cal else "–"])
     table(d, ["Model", f"AUROC, all linked ({A['n']}) (95% CI)", "Model minus Brock (95% CI); p", f"AUROC, baseline screens ({T0['n']}) (95% CI)",
               "Model minus Brock (95% CI); p", "Calibration slope / calibration-in-the-large / Brier"], rows, [3.4, 2.6, 3.1, 2.6, 3.1, 2.9],
@@ -354,6 +371,8 @@ def build_tables(d):
           f"Brock model: full model with spiculation [{ref_no('brock')}], computed per nodule with the radiologist-recorded diameter, attenuation, "
           "margins, lobe, emphysema, and the participant's nodule count at that screen, with age and sex; family history set to absent. "
           f"Malignant prevalence was {100 * DERIVED['brockprev']:.1f}% (all linked), so calibration-in-the-large is not transferable to screening. "
+          "CNN versus the radiologist diameter: "
+          f"{dd(A['Diameter (NLST radiologist)']['diff_vs_CNN'])} (CNN minus diameter). "
           "Calibration on the raw probabilities; positive calibration-in-the-large means underestimated risk. Differences are paired "
           "participant-level bootstrap (2000 resamples); – , not computed. NLST, National Lung Screening Trial; " + ABBR_T, size=7.5)
 
@@ -363,7 +382,7 @@ CAPTIONS = [
     "NLST participants not in LUNA25 for independent testing. **b** Preprocessing: each model receives a cube at 1-mm voxels centered on the "
     "annotation, with its own field of view and intensity scaling (CT images of one malignant test nodule; dashed square, 64-mm field). "
     "**c** Architectures. Orange, trainable; gray hatched, frozen. The compact CNN is trained from scratch; the foundation models are used "
-    "frozen with logistic regression or with the last block fine-tuned. **d** Five-fold participant-level cross-validation on LUNA25 with an "
+    "frozen with logistic regression, with the last block fine-tuned, or fully fine-tuned with the CNN augmentation (primary comparison). **d** Five-fold participant-level cross-validation on LUNA25 with an "
     "inner validation set and ablations G1–G8. **e** Independent testing: the averaged fold and seed models are applied unchanged. Images are "
     "public NLST CT crops, windowed for display. AUROC, area under the receiver operating characteristic curve; CNN, convolutional neural network; "
     "CT-FM, CT foundation model; CV, cross-validation; FMCIB, foundation model for cancer imaging biomarkers; GAP, global average pooling; "
@@ -374,28 +393,31 @@ CAPTIONS = [
     "the nodules marked by LIDC-protocol readers, who marked benign and malignant nodules alike. CNN, convolutional neural network; CT-FM, CT "
     "foundation model; ESM, Electronic Supplementary Material; FMCIB, foundation model for cancer imaging biomarkers; LIDC, Lung Image Database "
     "Consortium; NLST, National Lung Screening Trial",
-    "**Fig. 3** Receiver operating characteristic curves. **a** LUNA25 cross-validation (pooled out-of-fold predictions). **b** Independent NLST "
-    f"cohort ({R['nlst_independent_n']['participants']} participants). **c** LIDC-protocol subset. **d** Nodules linked to NLST radiologist "
-    "records, with the Brock model and the radiologist-measured diameter. Each model has its own color, dash pattern, and marker (filled, "
-    "frozen or trained from scratch; open, fine-tuned); the light dotted diagonal marks chance. AUROCs with 95% CIs are in Tables 3 and 5. "
+    "**Fig. 3** Receiver operating characteristic curves of the compact CNN, the fully fine-tuned foundation models (primary comparison), the "
+    "best frozen configuration of each foundation model, and automatic size. **a** LUNA25 cross-validation (pooled out-of-fold predictions). "
+    f"**b** Independent NLST cohort ({R['nlst_independent_n']['participants']} participants). **c** LIDC-protocol subset, in which the same "
+    "readers marked benign and malignant nodules. **d** Nodules linked to NLST radiologist records, with the Brock model and the "
+    "radiologist-measured diameter. Each model has its own color, dash pattern, and marker (open markers, frozen models and size); the light "
+    "dotted diagonal marks chance. AUROCs with 95% CIs are in Tables 3 and 5 and ESM Table S8. "
     "AUROC, area under the receiver operating characteristic curve; CI, confidence interval; CNN, convolutional neural network; CT-FM, CT "
     "foundation model; FMCIB, foundation model for cancer imaging biomarkers; LIDC, Lung Image Database Consortium; NLST, National Lung Screening Trial",
     "**Fig. 4** Ablation. **a** AUROC (95% CI error bars) in LUNA25 cross-validation (filled circles) and in the independent NLST cohort (open "
-    "squares) for the reference compact CNN, its ablation arms (G1, no or reduced augmentation; G2, larger cube), and the submitted foundation "
-    "model arms, followed by the added foundation model arms (G3a, matched input size; G3b, augmented features; G5, full fine-tuning; G6, "
+    "squares) for the reference compact CNN, its ablation arms (G1, no or reduced augmentation; G2, larger cube), and the original foundation "
+    "model configurations, followed by the added foundation model arms (G3a, matched input size; G3b, augmented features; G5, full fine-tuning; G6, "
     "low-rank adaptation (LoRA)) and the LUNA25 baseline (G8). Dotted vertical lines mark the reference CNN. **b** Learning curve: LUNA25 out-of-fold AUROC (95% CI error bars) when each "
     "training fold keeps 10%, 25%, 50%, or 100% of its participants; compact CNN (G7, three seeds) and frozen foundation models (three random "
     "draws). AUROC, area under the receiver operating characteristic curve; CI, confidence "
     "interval; CNN, convolutional neural network; CT-FM, CT foundation model; FMCIB, foundation model for cancer imaging biomarkers; NLST, "
     "National Lung Screening Trial",
-    "**Fig. 5** Calibration curves (deciles of predicted probability). **a** LUNA25 cross-validation (malignant prevalence 9.0%). "
-    "**b** Independent NLST cohort, raw probabilities (21.4%). **c** Independent cohort after logistic recalibration fitted on LUNA25 "
-    "out-of-fold predictions. **d** Nodules linked to NLST radiologist records, with the Brock model (64.6%). The dotted diagonal marks "
-    "perfect calibration. Each model has its own color, line style, and marker. CNN, compact convolutional neural network; CT-FM, CT "
+    "**Fig. 5** Calibration curves (deciles of predicted probability) of the compact CNN, the fully fine-tuned foundation models, and the best "
+    "frozen configurations. **a** LUNA25 cross-validation, raw probabilities. **b** Independent NLST cohort, raw probabilities. **c** Independent "
+    "cohort after logistic recalibration fitted on LUNA25 out-of-fold predictions. **d** Nodules linked to NLST radiologist records, raw "
+    "probabilities, with the Brock model. Malignant prevalence is printed in each panel. The dotted diagonal marks perfect calibration. Each "
+    "model has its own color, line style, and marker (open markers, frozen). Data in ESM Table S9. CNN, compact convolutional neural network; CT-FM, CT "
     "foundation model; FMCIB, foundation model for cancer imaging biomarkers; NLST, National Lung Screening Trial",
-    "**Fig. 6** Robustness of the comparison. AUROC (95% CI error bars) of the compact CNN, frozen FMCIB, frozen CT-FM, and automatic "
-    "size in each subset; numbers in brackets are nodules (or annotations) and malignant lesions. Size-matched pairs were formed 1:1 on "
-    "automatic diameter (caliper 1 mm). Source rows compare the malignant lesions of one annotation source with all benign nodules. Automatic "
+    "**Fig. 6** Robustness of the primary comparison. AUROC (95% CI error bars) of the compact CNN, fully fine-tuned FMCIB and CT-FM, and "
+    "automatic size in each subset; numbers in brackets are nodules (or annotations) and malignant lesions. Matched pairs were formed 1:1 on "
+    "the stated diameter (caliper 1 mm). Data in ESM Table S8. Source rows compare the malignant lesions of one annotation source with all benign nodules. Automatic "
     "size is not shown within diameter strata. Dashed horizontal lines separate LUNA25, independent cohort and size, size matching, "
     "annotation source, and screening round. AUROC, area under the receiver operating characteristic curve; CI, confidence interval; CNN, "
     "convolutional neural network; CT-FM, CT foundation model; FMCIB, foundation model for cancer imaging biomarkers; LIDC, Lung Image "

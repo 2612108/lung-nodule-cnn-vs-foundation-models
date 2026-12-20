@@ -1,0 +1,126 @@
+/home/smart/paper_fm/revision_EURA/src/rev_cpu_analyses.py:76: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  bm = B.matched.fillna(False).values.astype(bool) & np.isfinite(B.brock.values.astype(float))
+main blocks 218s
+subsets 900s
+C1 auto_all seed 0: n=842 CNN 0.922 size 0.501
+C1 auto_all seed 1: n=842 CNN 0.921 size 0.501
+C1 auto_all seed 2: n=838 CNN 0.917 size 0.500
+C1 auto_all seed 3: n=844 CNN 0.917 size 0.501
+C1 auto_all seed 4: n=840 CNN 0.911 size 0.501
+C1 auto_all seed 5: n=842 CNN 0.918 size 0.501
+C1 auto_all seed 6: n=844 CNN 0.911 size 0.501
+C1 auto_all seed 7: n=842 CNN 0.913 size 0.501
+C1 auto_all seed 8: n=840 CNN 0.916 size 0.501
+C1 auto_all seed 9: n=840 CNN 0.911 size 0.500
+C1 auto_lidc_only seed 0: n=130 CNN 0.926 size 0.500
+C1 auto_lidc_only seed 1: n=130 CNN 0.914 size 0.500
+C1 auto_lidc_only seed 2: n=130 CNN 0.929 size 0.500
+C1 auto_lidc_only seed 3: n=132 CNN 0.907 size 0.500
+C1 auto_lidc_only seed 4: n=132 CNN 0.918 size 0.500
+C1 auto_lidc_only seed 5: n=132 CNN 0.923 size 0.500
+C1 auto_lidc_only seed 6: n=130 CNN 0.916 size 0.500
+C1 auto_lidc_only seed 7: n=132 CNN 0.938 size 0.500
+C1 auto_lidc_only seed 8: n=130 CNN 0.946 size 0.500
+C1 auto_lidc_only seed 9: n=132 CNN 0.935 size 0.500
+C1 radiologist_linked seed 0: n=196 CNN 0.775 size 0.679
+C1 radiologist_linked seed 1: n=196 CNN 0.768 size 0.692
+C1 radiologist_linked seed 2: n=200 CNN 0.765 size 0.658
+C1 radiologist_linked seed 3: n=192 CNN 0.754 size 0.643
+C1 radiologist_linked seed 4: n=192 CNN 0.781 size 0.668
+C1 radiologist_linked seed 5: n=192 CNN 0.763 size 0.671
+C1 radiologist_linked seed 6: n=190 CNN 0.761 size 0.669
+C1 radiologist_linked seed 7: n=194 CNN 0.779 size 0.677
+C1 radiologist_linked seed 8: n=188 CNN 0.744 size 0.653
+C1 radiologist_linked seed 9: n=192 CNN 0.781 size 0.679
+C1 annotation_diam_sensitivity seed 0: n=342 CNN 0.693 size 0.456
+C1 annotation_diam_sensitivity seed 1: n=340 CNN 0.688 size 0.460
+C1 annotation_diam_sensitivity seed 2: n=340 CNN 0.694 size 0.473
+C1 annotation_diam_sensitivity seed 3: n=344 CNN 0.696 size 0.459
+C1 annotation_diam_sensitivity seed 4: n=340 CNN 0.692 size 0.466
+C1 annotation_diam_sensitivity seed 5: n=338 CNN 0.679 size 0.466
+C1 annotation_diam_sensitivity seed 6: n=342 CNN 0.690 size 0.441
+C1 annotation_diam_sensitivity seed 7: n=342 CNN 0.697 size 0.466
+C1 annotation_diam_sensitivity seed 8: n=338 CNN 0.684 size 0.460
+C1 annotation_diam_sensitivity seed 9: n=344 CNN 0.687 size 0.472
+size matching 2847s
+linked 3040s
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+/home/smart/lung-nodule-ai-8001/backend/venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
+  warnings.warn(
+calibration 3241s
+done 3248s
+luna25
+  CNN                                        0.879
+  FMCIB fully fine-tuned                     0.851  diff +0.028 (+0.017, +0.039) p=0.000
+  CT-FM fully fine-tuned                     0.866  diff +0.013 (-0.003, +0.029) p=0.102
+  FMCIB frozen, best                         0.854  diff +0.026 (+0.011, +0.040) p=0.000
+  CT-FM frozen, best                         0.791  diff +0.088 (+0.066, +0.111) p=0.000
+  FMCIB frozen, original configuration       0.836  diff +0.043 (+0.029, +0.059) p=0.000
+  FMCIB last block, original configuration   0.810  diff +0.069 (+0.049, +0.090) p=0.000
+  CT-FM frozen, original configuration       0.749  diff +0.130 (+0.105, +0.158) p=0.000
+  CT-FM last block, original configuration   0.720  diff +0.159 (+0.131, +0.188) p=0.000
+  Size (automatic)                           0.681  diff +0.198 (+0.171, +0.224) p=0.000
+nlst_independent
+  CNN                                        0.949
+  FMCIB fully fine-tuned                     0.933  diff +0.017 (+0.008, +0.026) p=0.000
+  CT-FM fully fine-tuned                     0.929  diff +0.021 (+0.011, +0.031) p=0.000
+  FMCIB frozen, best                         0.898  diff +0.051 (+0.037, +0.066) p=0.000
+  CT-FM frozen, best                         0.844  diff +0.105 (+0.085, +0.127) p=0.000
+  FMCIB frozen, original configuration       0.903  diff +0.046 (+0.033, +0.060) p=0.000
+  FMCIB last block, original configuration   0.897  diff +0.052 (+0.038, +0.067) p=0.000
+  CT-FM frozen, original configuration       0.706  diff +0.243 (+0.217, +0.270) p=0.000
+  CT-FM last block, original configuration   0.683  diff +0.267 (+0.240, +0.294) p=0.000
+  Size (automatic)                           0.785  diff +0.164 (+0.137, +0.193) p=0.000
+lidc_protocol
+  CNN                                        0.958
+  FMCIB fully fine-tuned                     0.955  diff +0.003 (-0.009, +0.020) p=0.765
+  CT-FM fully fine-tuned                     0.947  diff +0.010 (-0.005, +0.025) p=0.168
+  FMCIB frozen, best                         0.919  diff +0.039 (+0.011, +0.073) p=0.001
+  CT-FM frozen, best                         0.838  diff +0.119 (+0.071, +0.172) p=0.000
+  Size (automatic)                           0.823  diff +0.134 (+0.089, +0.182) p=0.000
+linked
+  CNN                                        0.924
+  FMCIB fully fine-tuned                     0.908  diff +0.015 (+0.001, +0.031) p=0.031
+  CT-FM fully fine-tuned                     0.918  diff +0.006 (-0.013, +0.025) p=0.562
+  FMCIB frozen, best                         0.891  diff +0.033 (+0.010, +0.054) p=0.000
+  CT-FM frozen, best                         0.832  diff +0.092 (+0.062, +0.123) p=0.000
+  Brock model                                0.887  diff +0.037 (+0.012, +0.065) p=0.003
+  Diameter (NLST radiologist)                0.873  diff +0.051 (+0.025, +0.079) p=0.000
+selection {"FMCIB": {"luna25_oof_auc": {"FMCIB frozen, original configuration": 0.835981416509234, "FMCIB frozen, 32 mm": 0.829308195499351, "FMCIB frozen, 50 mm": 0.8473355309660586, "FMCIB frozen, 64 mm": 0.8535734022181954, "FMCIB frozen, augmented features": 0.8508841937515261}, "chosen": "FMCIB frozen, 64 mm"}, "CT-FM": {"luna25_oof_auc": {"CT-FM frozen, original configuration": 0.7488327485831052, "CT-FM frozen, 32 mm": 0.7912706750973513, "CT-FM frozen, 48 mm": 0.7609441467144749, "CT-FM frozen, augmented features": 0.7468622688308851}, "chosen": "CT-FM frozen, 32 mm"}}
+holm {'CT-FM fully fine-tuned': 0.0, 'FMCIB fully fine-tuned': 0.0}
+cnn seeds {'luna25': [0.8711753479585149, 0.8739799000141371, 0.8787006335865108], 'nlst_independent': [0.9474973972763758, 0.9476684633855557, 0.9499678857488288]}

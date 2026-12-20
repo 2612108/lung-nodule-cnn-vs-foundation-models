@@ -56,14 +56,14 @@ T(43, 102.3, "*one per nodule\nper screen", color=MUT, fontsize=5.6, linespacing
 panel("b", 60, 99, 113, 50, "Preprocessing: 1-mm voxels, cube size and intensity scaling")
 raw = np.asarray(RAW[iM]).astype(float)
 items = (("Compact CNN", 32, (-1000, 400), "32 mm = 32³ voxels\nclip to −1000…400 HU", COL["b"]),
-         ("FMCIB", 50, (-1024, 3072), "50 mm = 50³ voxels\n−1024…3072 HU (submitted)*", "#7a4b12"),
+         ("FMCIB", 50, (-1024, 2048), "50 mm = 50³ voxels\nofficial scaling*", "#7a4b12"),
          ("CT-FM", 64, (-1024, 2048), "64 mm = 64³ voxels\n−1024…2048 HU", "#7a4b12"))
 for k, (nm, c, (lo, hi), txt, ec) in enumerate(items):
     x = 64 + k * 36; sz = 22 * c / 64
     im(x + (22 - sz) / 2 + 3, 113 + (22 - sz) / 2, sz, sz, ctr(raw, c), lo, hi, ec=ec, lw=1.0)
     bg.add_patch(Rectangle((x + 3, 113), 22, 22, fill=False, ec=MUT, lw=0.5, ls=(0, (2, 1.5)), zorder=5))
     T(x + 14, 139.5, nm, weight="bold"); T(x + 14, 108.2, txt, linespacing=1.25, fontsize=6.3)
-T(116.5, 102.6, "Dashed square = 64-mm field. *Submitted FMCIB arm: clip((HU + 1024) / 4096, 0, 1); G3 re-extracted it\nwith the official scaling (max(HU, −1024) + 1024) / 3072", color=MUT, fontsize=5.6, linespacing=1.15)
+T(116.5, 102.6, "Dashed square = 64-mm field. *(max(HU, −1024) + 1024) / 3072 for full fine-tuning and G3; the original\nconfiguration used clip((HU + 1024) / 4096, 0, 1). Frozen models were also tested at 32–64 mm (G3a)", color=MUT, fontsize=5.6, linespacing=1.15)
 
 # c architectures ---------------------------------------------------------------------------------------------------------------
 panel("c", 1, 45, 172, 50, "Models compared: trainable (orange) and frozen (gray, hatched) parts")
@@ -76,7 +76,7 @@ for i, (t, w) in enumerate(lay):
     box(x, 66, w, 12, t, COL["b"], fill="#ffffff" if nt else TRAIN, fontsize=5.6, linespacing=1.1, rotation=90 if nt else 0)
     if i < len(lay) - 1: arr((x + w, 72), (x + w + 1.0, 72), lw=0.6)
     x += w + 1.0
-T(31, 56.5, "3×3×3 convolutions, 2 residual blocks,\n3 max-pools (stride 8); batch norm, ReLU,\ndropout 0.4; flip, rot90, shift and intensity\naugmentation in the submitted arm", fontsize=5.9, color=MUT, linespacing=1.2)
+T(31, 56.5, "3×3×3 convolutions, 2 residual blocks,\n3 max-pools (stride 8); batch norm, ReLU,\ndropout 0.4; flip, rot90, shift and intensity\naugmentation in the reference arm", fontsize=5.9, color=MUT, linespacing=1.2)
 bg.plot([61, 61], [48, 88], color=COL["c"], lw=0.5, ls=(0, (3, 2)))
 for k, (nm, tot, blk_, dim) in enumerate((("FMCIB: ResNet-50×2, 184 M", "50-mm cube", "last block 36.7 M", "4096"),
                                           ("CT-FM: SegResEncoder, 77.8 M", "64-mm cube", "last block 14.2 M", "512"))):
@@ -88,7 +88,7 @@ for k, (nm, tot, blk_, dim) in enumerate((("FMCIB: ResNet-50×2, 184 M", "50-mm 
     arr((x0 + 26, 74), (x0 + 27.5, 74), lw=0.7); arr((x0 + 38.5, 74), (x0 + 40, 74), lw=0.7)
     T(x0 + 25.5, 63.5, "Frozen: whole network fixed; logistic regression\non the features (C by inner 4-fold CV)", fontsize=5.9, color=MUT, linespacing=1.2)
     T(x0 + 25.5, 55.5, f"Partial fine-tuning: {blk_} + linear head,\n15 epochs; no augmentation (cached features)", fontsize=5.9, color=MUT, linespacing=1.2)
-    T(x0 + 25.5, 49.2, ("Full fine-tuning with augmentation (G5): pending", "LoRA adapters with augmentation (G6): pending")[k], fontsize=5.6, color=COL["e"], style="italic")
+    T(x0 + 25.5, 48.6, ("Primary: full fine-tuning, all 184 M,\nwith CNN augmentation (G5)", "Primary: full fine-tuning, all 77.8 M, with\nCNN augmentation (G5); also LoRA, rank 8 (G6)")[k], fontsize=5.6, color=COL["e"], style="italic", linespacing=1.1)
 
 # d training ----------------------------------------------------------------------------------------------------------------------
 panel("d", 1, 1, 84, 40, "Development on LUNA25")
@@ -98,14 +98,14 @@ for f in range(5):
 T(20.5, 30.8, "5 participant-level folds", fontsize=6.3)
 T(20.5, 4.8, "held-out fold (hatched)\nscored once", fontsize=6.0, color=MUT, linespacing=1.15)
 T(59, 26.5, "Inner validation: 15% of\ntraining participants picks\nthe checkpoint (best AUROC)\nor the C of the logistic model", fontsize=6.2, linespacing=1.2)
-T(59, 10.5, "3 seeds per trained model;\nablations G1 (augmentation),\nG2 (cube size), G7 (training\nfraction), G3, G5, G6, G8", fontsize=6.2, linespacing=1.2)
+T(59, 10.5, "3 seeds for the CNN;\nablations G1 (augmentation),\nG2 (cube size), G7 (training\nfraction), G3, G5, G6, G8", fontsize=6.2, linespacing=1.2)
 
 # e testing -------------------------------------------------------------------------------------------------------------------------
 panel("e", 88, 1, 85, 40, "Independent testing within the NLST")
 im(92, 15, 14, 14, ctr(raw, 32), ec=COL["e"]); T(99, 12.4, "malignant", fontsize=6.0, color=MUT)
 im(108, 15, 14, 14, ctr(np.asarray(RAW[iB]).astype(float), 32), ec=COL["e"]); T(115, 12.4, "benign", fontsize=6.0, color=MUT)
 T(107, 6.3, "32-mm crops of two test nodules", fontsize=5.8, color=MUT)
-T(148, 30, "Mean of 5 folds × 3 seeds, applied\nunchanged (no retraining,\nrecalibration or new threshold)", fontsize=6.2, linespacing=1.2)
+T(148, 30, "Mean of the fold (and seed) models,\napplied unchanged (no retraining,\nrecalibration or new threshold)", fontsize=6.2, linespacing=1.2)
 T(148, 15.5, "Endpoints: AUROC (paired participant\nbootstrap), sensitivity/specificity at the\nLUNA25 threshold, calibration, decision\ncurves; Brock model on linked nodules", fontsize=6.0, linespacing=1.2)
 
 # links
