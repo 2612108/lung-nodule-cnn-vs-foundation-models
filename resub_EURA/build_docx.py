@@ -400,7 +400,7 @@ CAPTIONS = [
     "annotation, with its own field of view and intensity scaling (CT images of one malignant test nodule; dashed square, 64-mm field). "
     "**c** Architectures. Orange, trained in the primary arm; hatched, initialized from pretrained weights. The compact CNN is trained from scratch; the foundation models are used "
     "frozen with logistic regression, with the last block fine-tuned, or fully fine-tuned with the CNN augmentation (primary comparison). **d** Five-fold participant-level cross-validation on LUNA25 with an "
-    "inner validation set and ablations G1–G8 (G4 was not run; see ESM Methods S7). **e** Independent testing: the averaged fold and seed models are applied unchanged. Images are "
+    "inner validation set and ablations G1–G10 (G4 was not run; G9 is the primary comparison; see ESM Methods S7). **e** Independent testing: the averaged fold and seed models are applied unchanged. Images are "
     "public NLST CT crops, windowed for display. AUROC, area under the receiver operating characteristic curve; CNN, convolutional neural network; "
     "CT-FM, CT foundation model; CV, cross-validation; FMCIB, foundation model for cancer imaging biomarkers; GAP, global average pooling; "
     "FC, fully connected; LoRA, low-rank adaptation",

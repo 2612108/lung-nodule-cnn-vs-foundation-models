@@ -66,3 +66,11 @@ if S is not None:
     print(json.dumps(out["reference"], indent=1)); json.dump(out, open(f"{RES}/rev_c11_center.json", "w"), indent=1)
 else:
     print("NO auto diameter file for references")
+
+# mock review r5 (21/12/2026): apply the same rule to EVERY test nodule (both classes), not only the small malignant ones
+ii = np.where(test)[0]
+A = pd.DataFrame([dict(aid=M.aid[i], label=int(M.label[i]), auto_mm=float(S[i]), **measure(i, M.diam_mm[i])) for i in ii])
+A.to_csv(f"{RES}/rev_center_all.csv", index=False)
+out["all_test"] = {lab: A[A.label == v].category.value_counts().reindex(cat_order, fill_value=0).to_dict() for lab, v in (("malignant", 1), ("benign", 0))}
+out["all_test_off_lt4"] = {lab: int(((A.label == v) & (A.auto_mm < 4) & (A.category == "off lesion")).sum()) for lab, v in (("malignant", 1), ("benign", 0))}
+print(out["all_test"], out["all_test_off_lt4"]); json.dump(out, open(f"{RES}/rev_c11_center.json", "w"), indent=1)

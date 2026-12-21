@@ -94,8 +94,8 @@ METHODS = [
     "out-of-fold AUROC in LUNA25, AUROC in the independent cohort, and the paired difference from the reference CNN. G1 removed all "
     "augmentation (G1b) or kept only the shift (G1a). G2 trained the CNN on 50-mm and 64-mm cubes; at 64 mm no shift was possible within the "
     "64-mm crop. G7 kept 10%, 25%, or 50% of the training participants of each fold (three seeds); the frozen foundation models used the same "
-    "fractions with three random draws. G10 (added after the reviews) fully fine-tuned FMCIB and CT-FM under the primary protocol (32 mm, 60 epochs, "
-    "learning rate of the primary runs, no new search) on the same participant subsamples as G7 (identical sampling seed), with three seeds; the "
+    "fractions with three random draws. G10 fully fine-tuned FMCIB and CT-FM under the primary protocol (32 mm, 60 epochs, "
+    "learning rate of the primary runs, no new search) on the same participant subsamples as G7, with three seeds; each seed drew its own subsample (three draws per fraction), and the reference CNN used the same three draws; the "
     "inner validation set was unchanged, and its reference is the CNN of G7 at the same fraction (Table 4). G3a re-extracted foundation model features at 32 and 64 mm (FMCIB) and 32 and 48 mm (CT-FM) with "
     "the official scaling; G3b fitted the logistic regression on eight augmented views of each training annotation, using the CNN augmentation "
     "applied in HU before scaling. G4, last-block fine-tuning with augmentation, was planned but not run because full fine-tuning (G5) superseded it. G8 used the public LUNA25 baseline (inflated three-dimensional network; 50-mm cube resampled to 64³ voxels; "
@@ -144,8 +144,8 @@ METHODS = [
     "annotation diameter (sphere-equivalent mask diameter, box size, or reader volumes), the mean HU of the central 3 × 3 × 3 voxels, and the "
     "distance from the center to the nearest voxel above −500 HU. The categories were fixed before the results were seen: solid at the "
     "center (mean > −300 HU), ground glass at the center (−750 to −300 HU), near tissue (lower, but tissue within the annotation radius), and "
-    "off lesion (no tissue within the annotation radius). The same measures were computed for random samples of the other test nodules "
-    "(Table S16). The primary comparison was repeated without the off-lesion crops. *Acquisition.* Manufacturer and scanner model were read "
+    "off lesion (no tissue within the annotation radius). The same rule was then applied to every test nodule of both "
+    "classes (Table S16), and the primary comparison was repeated without all off-lesion crops (Table S11). *Acquisition.* Manufacturer and scanner model were read "
     "from the Imaging Data Commons index for every CT series, peak kilovoltage and effective tube current–time product from the NLST "
     "screening table, and the slice spacing from the crop metadata (Table S15).",
 ]
@@ -298,7 +298,7 @@ table(d, ["Model", f"All ({A7['all']['n']}; {A7['all']['malig']})", f"Without pr
       f"Numbers in brackets: annotations; malignant. Of {c7['luna25_malignant']['total']} malignant LUNA25 annotations, {c7['luna25_malignant']['prediagnostic']} "
       f"were pre-diagnostic. Median automatic diameter: pre-diagnostic {mi['luna25_malig_prediag'][0]:.1f} mm, diagnosis-year "
       f"{mi['luna25_malig_diagyear'][0]:.1f} mm, benign {mi['luna25_benign'][0]:.1f} mm. Predictions are the same out-of-fold predictions; models "
-      "were not retrained. –, pre-diagnostic versus benign not computed for the arms added in this revision (primary and best frozen). " + AB, size=8)
+      "were not retrained. –, pre-diagnostic versus benign not computed for the fully fine-tuned and best frozen arms. " + AB, size=8)
 # S8 robustness (primary comparison)
 blocks = []
 for sn, v in Q["size_strata"].items(): blocks.append((f"Automatic diameter {sn}", v))
@@ -311,8 +311,10 @@ for key, lab in (("auto_all", "Pairs matched on automatic diameter, all sources"
 for key, lab in (("nlst_sybil", "Malignant source: NLST-Sybil"), ("nlstseg", "Malignant source: NLSTSeg"), ("lidc_annot_nlst501", "Malignant source: LIDC-protocol (same readers for both classes)")):
     blocks.append((lab, Q["by_source"][key]))
 for key, lab in (("auto_ge4", "Automatic diameter ≥ 4 mm"), ("auto_ge6", "Automatic diameter ≥ 6 mm"),
-                 ("radiologist_linked_ge6", "Linked, radiologist diameter ≥ 6 mm")):
+                 ("radiologist_linked_ge4_all", "Linked, radiologist diameter ≥ 4 mm"), ("radiologist_linked_ge6", "Linked, radiologist diameter ≥ 6 mm")):
     blocks.append((lab, Q["actionable"][key]))
+KS0 = json.load(open(f"{RES}/rev_c11_sensitivity.json"))["both_classes"]["without_off_lesion"]
+blocks.append(("Without off-lesion crops, both classes (ESM Methods S12)", KS0))
 blocks.append(("Baseline screen (T0) only", Q["baseline_screens"]))
 rows = []
 for lab, v in blocks:
@@ -375,15 +377,17 @@ table(d, ["Characteristic", f"LUNA25 development ({SC['n_series'][COH[0]]} serie
       "IQR, interquartile range; NLST, National Lung Screening Trial; SMD, standardized mean difference", size=8, bold_rows=bold)
 CAT = ["solid at centre", "ground glass at centre", "near tissue", "off lesion"]
 CATL = ["Solid at center", "Ground glass at center", "Near tissue", "Off lesion"]
-grp = [("Malignant, automatic diameter < 4 mm", K["n"], K["category"])] + [(lab, K["reference"][k]["sampled"], K["reference"][k]["category"]) for k, lab in
-       (("malignant_auto_ge4", "Malignant, ≥ 4 mm (random sample)"), ("benign_auto_lt4", "Benign, < 4 mm (random sample)"), ("benign_auto_ge4", "Benign, ≥ 4 mm (random sample)"))]
+grp = [("Malignant, automatic diameter < 4 mm", K["n"], K["category"]), ("All malignant test nodules", sum(K["all_test"]["malignant"].values()), K["all_test"]["malignant"]),
+       ("All benign test nodules", sum(K["all_test"]["benign"].values()), K["all_test"]["benign"])]
 rows = [[g, str(n)] + [f"{c[k]} ({100 * c[k] / n:.0f}%)" for k in CAT] for g, n, c in grp]
 w = KS["without_off_lesion"]
 table(d, ["Test nodules", "n"] + CATL, rows, [4.6, 1.2, 2.2, 2.4, 2.2, 2.2], "**Table S16** Automatic centering check of the test crops",
       f"Categories as defined in ESM Methods S12. Of the {K['n']} malignant nodules with an automatic diameter below 4 mm, {K['ann_diam_ge4']} had an "
       f"annotation diameter of 4 mm or more (median {K['ann_diam_median_iqr'][0]:.0f} mm, IQR {K['ann_diam_median_iqr'][1]:.0f}–{K['ann_diam_median_iqr'][2]:.0f}); "
       f"by source, {K['by_source'].get('nlstseg', 0)} NLSTSeg, {K['by_source'].get('nlst_sybil', 0)} NLST-Sybil, and {K['by_source'].get('lidc_annot_nlst501', 0)} LIDC-protocol. "
-      f"One off-lesion crop lay wholly outside the scan. Without the {K['category']['off lesion']} off-lesion crops ({w['n']} nodules, {w['malig']} malignant), "
+      f"One off-lesion crop lay wholly outside the scan. The rule was applied to every test nodule of both classes; most off-lesion benign crops "
+      f"were below 4 mm ({K['all_test_off_lt4']['benign']} of {K['all_test']['benign']['off lesion']}). Results without all off-lesion crops are in Table S11. "
+      f"Without only the {K['category']['off lesion']} malignant off-lesion crops ({w['n']} nodules, {w['malig']} malignant), "
       f"the CNN reached {f3(w['CNN']['auc'])}, fully fine-tuned FMCIB {f3(w['FMCIB fully fine-tuned']['auc'])} (difference "
       f"{f3(w['FMCIB fully fine-tuned']['diff_vs_CNN']['d'])}; 95% CI: {f3(w['FMCIB fully fine-tuned']['diff_vs_CNN']['ci'][0])}, {f3(w['FMCIB fully fine-tuned']['diff_vs_CNN']['ci'][1])}; "
       f"{pfmt(w['FMCIB fully fine-tuned']['diff_vs_CNN']['p'])}), and fully fine-tuned CT-FM {f3(w['CT-FM fully fine-tuned']['auc'])} (difference "
@@ -404,7 +408,7 @@ para(d, f"**Fig. S2** All {c11['n']} malignant nodules in the independent NLST c
         "Axial (A), coronal (C), and sagittal (S) central sections of the 64-mm cube (1-mm voxels, window −1000 to 400 HU); orange ticks mark "
         "the annotation center and the white bar measures 10 mm. Labels give the annotation source, screen (T0–T2), automatic diameter, and the "
         f"linked NLST radiologist diameter and attenuation (S, solid; PS, part-solid; NS, nonsolid). Pages are rotated 90°. Of these nodules, {c11['linked']} were linked "
-        f"(median diameter {c11['linked_median_nlst_mm']:.0f} mm; {att.get('NS', 0)} nonsolid, {att.get('PS', 0)} part-solid, {att.get('S', 0)} solid); "
+        f"(median diameter {c11['linked_median_nlst_mm']:.0f} mm; attenuation recorded for {sum(att.values())}: {att.get('NS', 0)} nonsolid, {att.get('PS', 0)} part-solid, {att.get('S', 0)} solid); "
         f"{c11['auto_zero']} had an automatic diameter of 0 mm. Sources: NLSTSeg {c11['by_source']['nlstseg']}, NLST-Sybil "
         f"{c11['by_source']['nlst_sybil']}, LIDC-protocol {c11['by_source']['lidc_annot_nlst501']}. The automatic centering check of these crops is in Table S16 and ESM Methods S12. "
         "Identifiers are public NLST identifiers.")

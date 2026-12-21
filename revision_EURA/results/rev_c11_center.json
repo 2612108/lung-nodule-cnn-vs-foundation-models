@@ -75,5 +75,23 @@
    "centre_hu_median": -453.2777862548828,
    "d_tissue_median": 0.0
   }
+ },
+ "all_test": {
+  "malignant": {
+   "solid at centre": 367,
+   "ground glass at centre": 117,
+   "near tissue": 21,
+   "off lesion": 4
+  },
+  "benign": {
+   "solid at centre": 317,
+   "ground glass at centre": 1058,
+   "near tissue": 297,
+   "off lesion": 200
+  }
+ },
+ "all_test_off_lt4": {
+  "malignant": 4,
+  "benign": 184
  }
 }

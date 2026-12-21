@@ -15,6 +15,12 @@ T = pd.read_csv(f"{RES}/rev_c11_center.csv"); off = set(T.aid[T.category == "off
 M = D["M"]; drop = M.aid.isin(off).values
 out = dict(note=__doc__, excluded=sorted(off), n_excluded_in_cohort=int((D["ind"] & drop).sum()),
            without_off_lesion=auc_block(D, D["ind"] & ~drop, P))
-json.dump(out, open(f"{RES}/rev_c11_sensitivity.json", "w"), indent=1)
+# mock review r5: the same rule applied to both classes (all test nodules; results/rev_center_all.csv)
+AL = pd.read_csv(f"{RES}/rev_center_all.csv"); off2 = set(AL.aid[AL.category == "off lesion"]); drop2 = M.aid.isin(off2).values
+out["both_classes"] = dict(n_excluded=int((D["ind"] & drop2).sum()), n_excluded_malig=int((D["ind"] & drop2 & (M.label.values == 1)).sum()),
+                           without_off_lesion=auc_block(D, D["ind"] & ~drop2, P))
+w = out["both_classes"]["without_off_lesion"]
+print("both", w["n"], w["malig"], {m: (round(w[m]["auc"], 3), w[m].get("diff_vs_CNN", {}).get("d"), w[m].get("diff_vs_CNN", {}).get("ci"), w[m].get("diff_vs_CNN", {}).get("p")) for m in P})
 r = out["without_off_lesion"]
 print(r["n"], r["malig"], {m: (round(r[m]["auc"], 3), r[m].get("diff_vs_CNN", {}).get("d"), r[m].get("diff_vs_CNN", {}).get("ci"), r[m].get("diff_vs_CNN", {}).get("p")) for m in P})
+json.dump(out, open(f"{RES}/rev_c11_sensitivity.json", "w"), indent=1)
