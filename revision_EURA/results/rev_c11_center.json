@@ -1,0 +1,79 @@
+{
+ "note": "Item 1 of the reviewer audit (user approved 21/12/2026): objective check of whether the 74 malignant test nodules with an\nautomatic diameter < 4 mm are centred on a lesion. The NLSTSeg masks were not kept (only centroid + volume), so the check uses\n(i) the annotation diameter of each project (mask-equivalent sphere, box, or reader volumes; lesions.csv diam_mm) and\n(ii) HU measured in the 1-mm test crop (feats/nlst_raw64.npy, 64^3, centred on the annotation):\n  centre HU   = mean HU of the central 3x3x3 voxels\n  d_tissue    = distance (mm) from the centre to the nearest voxel > -500 HU (soft tissue or dense ground glass)\n  frac_ggo    = fraction of voxels > -750 HU inside a sphere of radius min(annotation radius, 6 mm)\nCategories (fixed before looking at the result): solid at centre (centre HU > -300); ground glass at centre (-750 < HU <= -300);\nnear tissue (centre HU <= -750 but d_tissue <= annotation radius); off lesion (d_tissue > annotation radius).\nReference groups: malignant >= 4 mm and benign < 4 mm in the same cohort. CPU only. Writes results/rev_c11_center.json/.csv.",
+ "n": 74,
+ "by_source": {
+  "nlstseg": 36,
+  "nlst_sybil": 34,
+  "lidc_annot_nlst501": 4
+ },
+ "category": {
+  "solid at centre": 2,
+  "ground glass at centre": 50,
+  "near tissue": 18,
+  "off lesion": 4
+ },
+ "category_by_source": {
+  "lidc_annot_nlst501": {
+   "solid at centre": 0,
+   "ground glass at centre": 2,
+   "near tissue": 1,
+   "off lesion": 1
+  },
+  "nlst_sybil": {
+   "solid at centre": 0,
+   "ground glass at centre": 21,
+   "near tissue": 13,
+   "off lesion": 0
+  },
+  "nlstseg": {
+   "solid at centre": 2,
+   "ground glass at centre": 27,
+   "near tissue": 4,
+   "off lesion": 3
+  }
+ },
+ "ann_diam_median_iqr": [
+  19.546178761531415,
+  10.282217659963527,
+  29.52095938145638
+ ],
+ "ann_diam_ge4": 72,
+ "reference": {
+  "malignant_auto_ge4": {
+   "n": 435,
+   "sampled": 400,
+   "category": {
+    "solid at centre": 335,
+    "ground glass at centre": 62,
+    "near tissue": 3,
+    "off lesion": 0
+   },
+   "centre_hu_median": -7.370370149612427,
+   "d_tissue_median": 0.0
+  },
+  "benign_auto_lt4": {
+   "n": 1078,
+   "sampled": 400,
+   "category": {
+    "solid at centre": 9,
+    "ground glass at centre": 236,
+    "near tissue": 89,
+    "off lesion": 66
+   },
+   "centre_hu_median": -701.7592468261719,
+   "d_tissue_median": 0.0
+  },
+  "benign_auto_ge4": {
+   "n": 794,
+   "sampled": 400,
+   "category": {
+    "solid at centre": 142,
+    "ground glass at centre": 204,
+    "near tissue": 46,
+    "off lesion": 8
+   },
+   "centre_hu_median": -453.2777862548828,
+   "d_tissue_median": 0.0
+  }
+ }
+}

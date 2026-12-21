@@ -6,7 +6,7 @@ import json, sys
 import numpy as np
 from sklearn.metrics import roc_auc_score
 from docx.shared import Cm
-from build_docx import new_doc, para, heading, table, f3, fx, pfmt, R, C, G, P, H, OUT, ref_no, pct
+from build_docx import new_doc, para, heading, table, f3, fx, pfmt, R, C, G, P, H, OUT, ref_no, pct, RES
 from omml import eq_paragraph, EQ
 sys.path.insert(0, P)
 from fm_pilot import EXP, folds
@@ -131,12 +131,21 @@ METHODS = [
     "calculated in advance: all eligible annotations in the public collections were used, so the cohorts are convenience series defined by "
     "annotation availability, and precision is given by the 95% CIs. The NLST is registered at ClinicalTrials.gov (NCT00047385); this "
     "analysis was not registered separately. Images followed the NLST low-dose protocol (multidetector CT, 120–140 kVp, 40–80 mAs) described "
-    "in the NLST report cited in the main text. We used the native series and did not select by scanner, kernel, or slice thickness. The index "
+    "in the NLST report cited in the main text. We used the native series and did not select by scanner, kernel, or slice thickness (Table S15). The index "
     "tests received only the image cube and no clinical data. The reference standard came from trial records and from annotations made before "
     "and independently of this study. Thresholds were fixed in LUNA25 before the independent cohort was scored. Every eligible nodule received "
     "a score from every model, so no index-test result was missing. Annotator numbers and qualifications are those of the public annotation "
     "projects (described in their dataset publications); we did not measure inter-reader agreement. Trained model weights are available from "
     "the corresponding author on request; the code is public.",
+    "**S12. Centering check and acquisition characteristics.** *Centering.* The NLSTSeg masks were not kept after the lesion centers and "
+    "volumes were extracted, so centering was checked from the annotation geometry and the 1-mm test crop. For each nodule we used the "
+    "annotation diameter (sphere-equivalent mask diameter, box size, or reader volumes), the mean HU of the central 3 × 3 × 3 voxels, and the "
+    "distance from the center to the nearest voxel above −500 HU. The categories were fixed before the results were seen: solid at the "
+    "center (mean > −300 HU), ground glass at the center (−750 to −300 HU), near tissue (lower, but tissue within the annotation radius), and "
+    "off lesion (no tissue within the annotation radius). The same measures were computed for random samples of the other test nodules "
+    "(Table S16). The primary comparison was repeated without the off-lesion crops. *Acquisition.* Manufacturer and scanner model were read "
+    "from the Imaging Data Commons index for every CT series, peak kilovoltage and effective tube current–time product from the NLST "
+    "screening table, and the slice spacing from the crop metadata (Table S15).",
 ]
 for item in METHODS:
     if isinstance(item, tuple): eq_paragraph(d, EQ[item[0]], item[1])
@@ -345,6 +354,40 @@ table(d, ["Model", "AUROC"], rows, [9.0, 4.0], "**Table S14** Demographic and sm
       f"Current smokers at enrollment: {100 * CL['smoking_rate_malig_vs_benign'][0]:.1f}% of participants with malignant and "
       f"{100 * CL['smoking_rate_malig_vs_benign'][1]:.1f}% with benign nodules. " + AB)
 
+# S15 acquisition, S16 centering (reviewer audit items 1 and 4, 21/12/2026)
+SC = json.load(open(f"{RES}/rev_scanner.json")); K = json.load(open(f"{RES}/rev_c11_center.json")); KS = json.load(open(f"{RES}/rev_c11_sensitivity.json"))
+COH = ["LUNA25 development", "NLST independent test"]; rows = []
+def cat_rows(var, lab, order=None):
+    rows.append([f"{lab} (p = {SC[var]['p']:.2f}; Cramér's V {SC[var]['cramers_v']:.2f})".replace("p = 0.00", "p < 0.01"), "", ""])
+    for k in (order or sorted(SC[var]["counts"], key=lambda q: -SC[var]["counts"][q][COH[0]])):
+        rows.append(["  " + k] + [f"{SC[var]['counts'][k][c]} ({SC[var]['pct'][k][c]:.1f}%)" for c in COH])
+cat_rows("Manufacturer", "Manufacturer"); cat_rows("model", "Scanner model (six most frequent)"); cat_rows("kvp", "Peak kilovoltage", ["120", "140", "Other", "Missing"])
+for var, lab in (("techpara_effmas", "Effective mAs, median (IQR)"), ("slice_mm", "Slice spacing, mm, median (IQR)")):
+    v = SC[var]; rows.append([f"{lab} (p = {v['p']:.2f}; SMD {v['smd']:.2f})"] + [f"{v['median_iqr'][c][0]:.1f} ({v['median_iqr'][c][1]:.1f}–{v['median_iqr'][c][2]:.1f}); n = {v['n'][c]}" for c in COH])
+bold = tuple(i for i, r in enumerate(rows) if r[1] == "")
+table(d, ["Characteristic", f"LUNA25 development ({SC['n_series'][COH[0]]} series)", f"NLST independent test ({SC['n_series'][COH[1]]} series)"], rows,
+      [6.6, 4.6, 4.6], "**Table S15** Acquisition characteristics of the development and independent test CT series",
+      "One row per CT series. Manufacturer and model from the Imaging Data Commons index; peak kilovoltage and effective mAs from the NLST "
+      "screening table (effective mAs is missing for many examinations); slice spacing from the crop metadata. Chi-square tests for categories "
+      "and Mann–Whitney tests for continuous variables; with many series, small differences reach significance, so effect sizes are given. "
+      "IQR, interquartile range; NLST, National Lung Screening Trial; SMD, standardized mean difference", size=8, bold_rows=bold)
+CAT = ["solid at centre", "ground glass at centre", "near tissue", "off lesion"]
+CATL = ["Solid at center", "Ground glass at center", "Near tissue", "Off lesion"]
+grp = [("Malignant, automatic diameter < 4 mm", K["n"], K["category"])] + [(lab, K["reference"][k]["sampled"], K["reference"][k]["category"]) for k, lab in
+       (("malignant_auto_ge4", "Malignant, ≥ 4 mm (random sample)"), ("benign_auto_lt4", "Benign, < 4 mm (random sample)"), ("benign_auto_ge4", "Benign, ≥ 4 mm (random sample)"))]
+rows = [[g, str(n)] + [f"{c[k]} ({100 * c[k] / n:.0f}%)" for k in CAT] for g, n, c in grp]
+w = KS["without_off_lesion"]
+table(d, ["Test nodules", "n"] + CATL, rows, [4.6, 1.2, 2.2, 2.4, 2.2, 2.2], "**Table S16** Automatic centering check of the test crops",
+      f"Categories as defined in ESM Methods S12. Of the {K['n']} malignant nodules with an automatic diameter below 4 mm, {K['ann_diam_ge4']} had an "
+      f"annotation diameter of 4 mm or more (median {K['ann_diam_median_iqr'][0]:.0f} mm, IQR {K['ann_diam_median_iqr'][1]:.0f}–{K['ann_diam_median_iqr'][2]:.0f}); "
+      f"by source, {K['by_source'].get('nlstseg', 0)} NLSTSeg, {K['by_source'].get('nlst_sybil', 0)} NLST-Sybil, and {K['by_source'].get('lidc_annot_nlst501', 0)} LIDC-protocol. "
+      f"One off-lesion crop lay wholly outside the scan. Without the {K['category']['off lesion']} off-lesion crops ({w['n']} nodules, {w['malig']} malignant), "
+      f"the CNN reached {f3(w['CNN']['auc'])}, fully fine-tuned FMCIB {f3(w['FMCIB fully fine-tuned']['auc'])} (difference "
+      f"{f3(w['FMCIB fully fine-tuned']['diff_vs_CNN']['d'])}; 95% CI: {f3(w['FMCIB fully fine-tuned']['diff_vs_CNN']['ci'][0])}, {f3(w['FMCIB fully fine-tuned']['diff_vs_CNN']['ci'][1])}; "
+      f"{pfmt(w['FMCIB fully fine-tuned']['diff_vs_CNN']['p'])}), and fully fine-tuned CT-FM {f3(w['CT-FM fully fine-tuned']['auc'])} (difference "
+      f"{f3(w['CT-FM fully fine-tuned']['diff_vs_CNN']['d'])}; 95% CI: {f3(w['CT-FM fully fine-tuned']['diff_vs_CNN']['ci'][0])}, {f3(w['CT-FM fully fine-tuned']['diff_vs_CNN']['ci'][1])}; "
+      f"{pfmt(w['CT-FM fully fine-tuned']['diff_vs_CNN']['p'])}). " + AB, size=8)
+
 heading(d, "Supplementary Figures", 1)
 d.add_picture(f"{H}/figures/Figure_S1.png", width=Cm(16))
 para(d, "**Fig. S1** Most confident errors of the compact CNN in the independent NLST cohort at the LUNA25 threshold: axial 1-mm sections "
@@ -361,7 +404,8 @@ para(d, f"**Fig. S2** All {c11['n']} malignant nodules in the independent NLST c
         f"linked NLST radiologist diameter and attenuation (S, solid; PS, part-solid; NS, nonsolid). Pages are rotated 90°. Of these nodules, {c11['linked']} were linked "
         f"(median diameter {c11['linked_median_nlst_mm']:.0f} mm; {att.get('NS', 0)} nonsolid, {att.get('PS', 0)} part-solid, {att.get('S', 0)} solid); "
         f"{c11['auto_zero']} had an automatic diameter of 0 mm. Sources: NLSTSeg {c11['by_source']['nlstseg']}, NLST-Sybil "
-        f"{c11['by_source']['nlst_sybil']}, LIDC-protocol {c11['by_source']['lidc_annot_nlst501']}. Identifiers are public NLST identifiers.")
+        f"{c11['by_source']['nlst_sybil']}, LIDC-protocol {c11['by_source']['lidc_annot_nlst501']}. The automatic centering check of these crops is in Table S16 and ESM Methods S12. "
+        "Identifiers are public NLST identifiers.")
 d.add_picture(f"{H}/figures/Figure_S3.png", width=Cm(16))
 para(d, "**Fig. S3** Decision curves (data of Table S9). **a** Independent NLST cohort, raw probabilities. **b** Independent cohort, "
         "probabilities recalibrated on LUNA25 out-of-fold predictions. **c** Nodules linked to NLST radiologist records, raw probabilities, with the "

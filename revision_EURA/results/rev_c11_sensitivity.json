@@ -1,0 +1,52 @@
+{
+ "note": "Item 1 follow-up (21/12/2026): primary comparison without the malignant test crops classed 'off lesion' by rev_c11_center.py\n(4 of the 74 malignant nodules with automatic diameter < 4 mm; one crop lies wholly outside the scan). Same models, bootstrap and\ndiff convention as rev_primary.py. Writes results/rev_c11_sensitivity.json.",
+ "excluded": [
+  "102581_6107978465_2",
+  "111891_1608363850_0",
+  "127890_7967940966_1",
+  "200221_4789117679_0"
+ ],
+ "n_excluded_in_cohort": 4,
+ "without_off_lesion": {
+  "n": 2377,
+  "malig": 505,
+  "participants": 644,
+  "CNN": {
+   "auc": 0.9511212659727512,
+   "ci": [
+    0.9378510029865097,
+    0.962842932949799
+   ]
+  },
+  "FMCIB fully fine-tuned": {
+   "auc": 0.9443376068376067,
+   "ci": [
+    0.9274830485591204,
+    0.9587745082671062
+   ],
+   "diff_vs_CNN": {
+    "d": 0.006783659135144449,
+    "ci": [
+     -9.062989320883783e-05,
+     0.01495799995966395
+    ],
+    "p": 0.054
+   }
+  },
+  "CT-FM fully fine-tuned": {
+   "auc": 0.9446750444275196,
+   "ci": [
+    0.9292870651733895,
+    0.958468986713637
+   ],
+   "diff_vs_CNN": {
+    "d": 0.006446221545231556,
+    "ci": [
+     -0.0007442642699293011,
+     0.014465195446759336
+    ],
+    "p": 0.08
+   }
+  }
+ }
+}

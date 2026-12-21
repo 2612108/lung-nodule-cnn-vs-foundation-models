@@ -169,6 +169,9 @@ def train_fold(a, k, lr, X, Xn, y, pid, dev):
     tr, va, te = splits(pid, k)
     if a.cpu_test: tr, va, te = tiny(tr, y, 8, k), tiny(va, y, 6, k + 1), tiny(te, y, 6, k + 2)
     if a.bench: tr = np.random.RandomState(0).choice(tr, min(a.bench, len(tr)), replace=False)
+    if a.frac < 1:  # G10 learning curve: same participant subsample as the CNN G7 arm (rev_cnn_ablation.py), inner validation unchanged
+        tp = np.array(sorted(set(pid[tr]))); keep = np.random.RandomState(1000 + 10 * k + a.seed % 97).choice(tp, int(round(a.frac * len(tp))), replace=False)
+        tr = tr[np.isin(pid[tr], keep)]
     sd = 100 * k if a.seed < 0 else a.seed + k  # G9: seed + k, as the CNN (cv_luna25.py: seed + k; seeds 0/100/200)
     torch.manual_seed(sd); np.random.seed(sd)
     net = FMNet(a.model, a.mode, a.rank, a.alpha, a.gc).to(dev)
@@ -244,7 +247,8 @@ def main(a):
     def run_and_save(k, lr, path, ck):
         if os.path.exists(path): return
         p, te, pn, rec, keep = train_fold(a, k, lr, X, Xn, y, pid, dev)
-        torch.save(keep, ck + ".tmp"); os.replace(ck + ".tmp", ck)
+        if a.frac >= 1:  # G10 learning-curve weights are not kept (disk: ~24 GB for 90 folds); predictions are saved below
+            torch.save(keep, ck + ".tmp"); os.replace(ck + ".tmp", ck)
         save_npz(path, p=p, idx=te, nlst=pn, val_auc=rec["val_auc"], best_epoch=rec["best_epoch"], lr=lr)  # last: marks a finished run
         log(rec)
 
@@ -294,6 +298,7 @@ if __name__ == "__main__":
     ap.add_argument("--cpu_test", default="")
     ap.add_argument("--seed", type=int, default=-1, help="G9: base seed; per-fold seed = seed + k (CNN rule). -1 = old rule 100*k")
     ap.add_argument("--grid", default="", help="G9: comma-separated trunk LR grid (overrides GRID)")
+    ap.add_argument("--frac", type=float, default=1.0, help="G10: participant-level training fraction (as CNN G7); needs --seed >= 0")
     ap.add_argument("--lr_json", default="", help="G9: take the chosen LR from this file (seeds 100/200 reuse the seed-0 grid choice)")
     a = ap.parse_args()
     a.mm = a.mm or (50 if a.model == "fmcib" else 64)

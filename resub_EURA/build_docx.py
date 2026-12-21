@@ -25,7 +25,8 @@ H = os.path.dirname(os.path.abspath(__file__)); P = os.path.dirname(H); OUT = f"
 RES = f"{P}/revision_EURA/results"
 R = json.load(open(f"{P}/paper_stats.json")); C = json.load(open(f"{RES}/rev_cpu.json")); G = json.load(open(f"{RES}/rev_gpu_G1G2G7.json"))
 F = json.load(open(f"{RES}/rev_gpu_G3G8.json")); Q = json.load(open(f"{RES}/rev_primary.json"))
-SRCS = {"R": R, "C": C, "G": G, "F": F, "Q": Q}
+K = json.load(open(f"{RES}/rev_c11_center.json")); KS = json.load(open(f"{RES}/rev_c11_sensitivity.json")); SC = json.load(open(f"{RES}/rev_scanner.json"))
+SRCS = {"R": R, "C": C, "G": G, "F": F, "Q": Q, "K": K, "KS": KS, "SC": SC}
 SRC = open(f"{H}/manuscript_src.md").read()
 VERSION = "Claude Opus 5.5 (Anthropic)"
 

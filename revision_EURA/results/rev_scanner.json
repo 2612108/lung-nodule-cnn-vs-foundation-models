@@ -1,0 +1,191 @@
+{
+ "note": "Item 4 of the reviewer audit (user approved 21/12/2026), step B: acquisition characteristics of the LUNA25 development series\nand the independent NLST test series (one row per CT series). Manufacturer/model from the IDC index (rev_scanner_dump.py),\nkVp and effective mAs from the NLST screening table (pid x screening year), slice spacing from the crop metadata.\nTests: chi-square (categorical) and Mann-Whitney (continuous); standardized mean difference (SMD) for continuous and\nCramer's V for categorical. Writes results/rev_scanner.json.",
+ "n_series": {
+  "LUNA25 development": 4069,
+  "NLST independent test": 718
+ },
+ "Manufacturer": {
+  "counts": {
+   "GE": {
+    "LUNA25 development": 2031,
+    "NLST independent test": 390
+   },
+   "PHILIPS": {
+    "LUNA25 development": 324,
+    "NLST independent test": 56
+   },
+   "SIEMENS": {
+    "LUNA25 development": 1442,
+    "NLST independent test": 229
+   },
+   "TOSHIBA": {
+    "LUNA25 development": 272,
+    "NLST independent test": 43
+   }
+  },
+  "pct": {
+   "GE": {
+    "LUNA25 development": 49.91398377979848,
+    "NLST independent test": 54.317548746518106
+   },
+   "PHILIPS": {
+    "LUNA25 development": 7.962644384369624,
+    "NLST independent test": 7.7994428969359335
+   },
+   "SIEMENS": {
+    "LUNA25 development": 35.43868272302777,
+    "NLST independent test": 31.894150417827298
+   },
+   "TOSHIBA": {
+    "LUNA25 development": 6.684689112804128,
+    "NLST independent test": 5.988857938718663
+   }
+  },
+  "p": 0.1713428935186636,
+  "cramers_v": 0.03233872330501817
+ },
+ "model": {
+  "counts": {
+   "LightSpeed Plus": {
+    "LUNA25 development": 250,
+    "NLST independent test": 73
+   },
+   "LightSpeed QX/i": {
+    "LUNA25 development": 596,
+    "NLST independent test": 134
+   },
+   "LightSpeed16": {
+    "LUNA25 development": 442,
+    "NLST independent test": 70
+   },
+   "Mx8000": {
+    "LUNA25 development": 286,
+    "NLST independent test": 51
+   },
+   "Other": {
+    "LUNA25 development": 1227,
+    "NLST independent test": 179
+   },
+   "Sensation 16": {
+    "LUNA25 development": 524,
+    "NLST independent test": 87
+   },
+   "Volume Zoom": {
+    "LUNA25 development": 744,
+    "NLST independent test": 124
+   }
+  },
+  "pct": {
+   "LightSpeed Plus": {
+    "LUNA25 development": 6.144015728680265,
+    "NLST independent test": 10.167130919220055
+   },
+   "LightSpeed QX/i": {
+    "LUNA25 development": 14.647333497173753,
+    "NLST independent test": 18.662952646239553
+   },
+   "LightSpeed16": {
+    "LUNA25 development": 10.86261980830671,
+    "NLST independent test": 9.749303621169917
+   },
+   "Mx8000": {
+    "LUNA25 development": 7.0287539936102235,
+    "NLST independent test": 7.103064066852368
+   },
+   "Other": {
+    "LUNA25 development": 30.154829196362744,
+    "NLST independent test": 24.930362116991642
+   },
+   "Sensation 16": {
+    "LUNA25 development": 12.877856967313836,
+    "NLST independent test": 12.116991643454039
+   },
+   "Volume Zoom": {
+    "LUNA25 development": 18.28459080855247,
+    "NLST independent test": 17.270194986072422
+   }
+  },
+  "p": 8.99689966958135e-05,
+  "cramers_v": 0.07661653474372629
+ },
+ "kvp": {
+  "counts": {
+   "120": {
+    "LUNA25 development": 3829,
+    "NLST independent test": 657
+   },
+   "140": {
+    "LUNA25 development": 222,
+    "NLST independent test": 60
+   },
+   "Missing": {
+    "LUNA25 development": 0,
+    "NLST independent test": 1
+   },
+   "Other": {
+    "LUNA25 development": 18,
+    "NLST independent test": 0
+   }
+  },
+  "pct": {
+   "120": {
+    "LUNA25 development": 94.10174490046694,
+    "NLST independent test": 91.5041782729805
+   },
+   "140": {
+    "LUNA25 development": 5.455885967068076,
+    "NLST independent test": 8.356545961002785
+   },
+   "Missing": {
+    "LUNA25 development": 0.0,
+    "NLST independent test": 0.1392757660167131
+   },
+   "Other": {
+    "LUNA25 development": 0.4423691324649791,
+    "NLST independent test": 0.0
+   }
+  },
+  "p": 0.0004399416391654644,
+  "cramers_v": 0.061319587782772696
+ },
+ "techpara_effmas": {
+  "median_iqr": {
+   "LUNA25 development": [
+    37.0,
+    30.0,
+    41.0
+   ],
+   "NLST independent test": [
+    37.0,
+    30.0,
+    40.0
+   ]
+  },
+  "n": {
+   "LUNA25 development": 2155,
+   "NLST independent test": 305
+  },
+  "p": 0.4247090216884438,
+  "smd": 0.04377102741117563
+ },
+ "slice_mm": {
+  "median_iqr": {
+   "LUNA25 development": [
+    2.0,
+    1.7999999523162842,
+    2.0
+   ],
+   "NLST independent test": [
+    2.0,
+    1.8,
+    2.000000102897062
+   ]
+  },
+  "n": {
+   "LUNA25 development": 4069,
+   "NLST independent test": 718
+  },
+  "p": 0.0890143497463639,
+  "smd": -0.016973463154237697
+ }
+}
