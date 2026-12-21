@@ -51,7 +51,7 @@ METHODS = [
     ("window", "S1"),
     "where (*L*, *U*) = (−1000, 400) HU for the CNN, (−1024, 3072) HU for FMCIB in the original configuration, and (−1024, 2048) HU for CT-FM. "
     "The FMCIB setting followed an earlier release of its software package. The official FMCIB scaling, (max(*x*, −1024) + 1024)/3072 without an "
-    "upper clip, was used for ablation G3 and for full fine-tuning (G5). The CNN used the central 32-mm cube of a 64-mm crop; FMCIB used a 50-mm "
+    "upper clip, was used for ablation G3 and for full fine-tuning (G5, G9). The CNN used the central 32-mm cube of a 64-mm crop; FMCIB used a 50-mm "
     "cube and CT-FM a 64-mm cube.",
     "**S3. CompactRes3D and its training.** CompactRes3D is a generic small residual 3D network written in PyTorch for this project, not a new architecture; its code is in the GitHub repository. Table S3 lists the layers. The network has 213,345 parameters; 213,147 are on the inference path "
     "(Table S3). The other 198 belong to six single-output heads of the original multi-task network (a malignancy score and five morphology "
@@ -62,8 +62,8 @@ METHODS = [
     "brightness shift U(−0.1, 0.1), and contrast scaling by 1 + U(−0.1, 0.1). The loss was class-weighted cross-entropy over a mini-batch *B*,",
     ("ce", "S2"),
     "where *N* and *N*_{c} are the numbers of training nodules overall and in class *c*, and *p*_{i,c} is the predicted probability of class *c*. "
-    "All 60 epochs were run and the checkpoint with the highest inner-validation AUROC was kept. These settings were inherited from earlier work "
-    "on the LIDC-IDRI dataset and were not tuned on LUNA25.",
+    "All 60 epochs were run and the checkpoint with the highest inner-validation AUROC was kept. These settings were fixed before this study "
+    "and were not tuned on LUNA25.",
     "**S4. Foundation models.** *Frozen.* Features were extracted once with half-precision inference (mean cosine similarity with single-precision "
     "features > 0.9999). Logistic regression used standardized features and balanced class weights. The inverse regularization strength C was "
     "chosen within each training partition by inner four-fold participant-level cross-validation from {10⁻⁴, 3·10⁻⁴, 10⁻³, 3·10⁻³, 10⁻²} "
@@ -73,13 +73,7 @@ METHODS = [
     "precision, with the positive-class-weighted binary cross-entropy",
     ("bce", "S3"),
     "where *z*_{i} is the output logit, σ the logistic function, and *N*_{0} and *N*_{1} the numbers of benign and malignant training nodules. "
-    "Because features were cached, no augmentation was possible in this arm. *Full fine-tuning (G5) and LoRA (G6).* With a 12-GB graphics "
-    "processor, FMCIB and CT-FM were each fine-tuned end to end with the CNN augmentation and a learning rate chosen from {10⁻⁵, 3·10⁻⁵, 10⁻⁴} "
-    "on the inner validation set of fold 1, for 15 epochs with cosine decay, AdamW, mixed precision, and batch size 16. For CT-FM LoRA, "
-    "low-rank adapters (rank 8, scale 1) were added to the 17 convolutions of the last two stages and trained with the head (1.4 of 79.2 million "
-    "parameters); the learning rate was chosen from {10⁻⁴, 3·10⁻⁴, 10⁻³}. The chosen rates were 10⁻⁵ (FMCIB full), 10⁻⁴ (CT-FM full), and "
-    "10⁻³ (CT-FM LoRA); for both CT-FM arms this was the largest rate in the grid. The checkpoint with the highest inner-validation AUROC was "
-    "kept in every fold. Run time for the grid and cross-validation on one RTX 3060 was 1.7 h (FMCIB full), 1.3 h (CT-FM LoRA), and 2.9 h (CT-FM full).",
+    "Because features were cached, no augmentation was possible in this arm. *Full fine-tuning at 32 mm (G9; primary).* With a 12-GB graphics processor, FMCIB and CT-FM were each fine-tuned end to end on the CNN input (32-mm cube at 1 mm, scaled as in G3) with the CNN augmentation, for 60 epochs with cosine decay, AdamW, mixed precision, and batch size 16, with three seeds (0, 100, 200; fold seed = seed + fold index, as for the CNN). The learning rate was chosen with seed 0 on the inner validation set of fold 1 from {10⁻⁶, 3·10⁻⁶, 10⁻⁵, 3·10⁻⁵, 10⁻⁴} (FMCIB) and {10⁻⁵, 3·10⁻⁵, 10⁻⁴, 3·10⁻⁴, 10⁻³} (CT-FM), and reused for the other seeds. Inner-validation AUROCs were 0.850, 0.865, 0.871, 0.899, 0.811 (FMCIB) and 0.887, 0.907, 0.899, 0.900, 0.887 (CT-FM); 3·10⁻⁵ was chosen for both, inside each grid. Pooled out-of-fold AUROCs per seed were 0.867, 0.858, 0.858 (FMCIB) and 0.876, 0.869, 0.858 (CT-FM). G9 was fixed as the primary arm before any G9 run was scored on the test cohort. Run time on one RTX 3060 was 9.3 h (FMCIB) and 6.7 h (CT-FM) for the grid and three seeds. *Full fine-tuning at native size (G5; secondary) and LoRA (G6).* Before G9, FMCIB (50 mm) and CT-FM (64 mm) were fine-tuned end to end with the CNN augmentation and a learning rate chosen from {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on the inner validation set of fold 1, for 15 epochs and one seed, otherwise as G9. For CT-FM LoRA, low-rank adapters (rank 8, scale 1) were added to the 17 convolutions of the last two stages and trained with the head (1.4 of 79.2 million parameters); the learning rate was chosen from {10⁻⁴, 3·10⁻⁴, 10⁻³}. The chosen rates were 10⁻⁵ (FMCIB G5), 10⁻⁴ (CT-FM G5), and 10⁻³ (CT-FM LoRA); for both CT-FM arms this was the largest rate in the grid. The checkpoint with the highest inner-validation AUROC was kept in every fold.",
     "**S5. Automatic nodule size.** In the 1-mm crop, *D*(*v*) is the Euclidean distance from voxel *v* to the nearest voxel at or below −400 HU, "
     "and *c* is the annotation center. Diameter *d* and equivalent volume *V* were",
     ("diameter", "S4"),
@@ -207,7 +201,7 @@ sd = R["luna25"]["CNN"]
 table(d, ["Model", "Fold 1", "Fold 2", "Fold 3", "Fold 4", "Fold 5"], rows, [4.0, 2.4, 2.4, 2.4, 2.4, 2.4],
       "**Table S5** AUROC per held-out fold in LUNA25 cross-validation",
       "CNN: mean of three seeds; pooled out-of-fold AUROC per seed " + ", ".join(f3(x) for x in Q["cnn_per_seed"]["luna25"]) + ", and in independent "
-      "testing " + ", ".join(f3(x) for x in Q["cnn_per_seed"]["nlst_independent"]) + ". Fully fine-tuned models: one model per fold. " + AB)
+      "testing " + ", ".join(f3(x) for x in Q["cnn_per_seed"]["nlst_independent"]) + ". Fully fine-tuned models: mean of three seeds (G9); native-size fine-tuning (G5): one seed. " + AB)
 # S6 single seeds
 SS = X["single_seed_vs_ft"]; rows = []
 for c, lab in (("luna25", "LUNA25 cross-validation"), ("nlst_independent", "NLST independent cohort")):
@@ -217,11 +211,12 @@ for c, lab in (("luna25", "LUNA25 cross-validation"), ("nlst_independent", "NLST
         rows.append([f"CNN {sn}", ac(v[c][ref]), dif(v[c]["FMCIB fully fine-tuned"], "diff_vs_" + ref), dif(v[c]["CT-FM fully fine-tuned"], "diff_vs_" + ref)])
 bold = tuple(i for i, r in enumerate(rows) if r[1] == "")
 table(d, ["Cohort / CNN seed", "AUROC (95% CI)", "Minus FMCIB fully fine-tuned (95% CI); p", "Minus CT-FM fully fine-tuned (95% CI); p"], rows,
-      [3.6, 3.4, 4.6, 4.6], "**Table S6** Single CNN seeds versus the fully fine-tuned foundation models",
-      "Each row is one CNN seed: five fold models, as for the fully fine-tuned foundation models, which were trained once per fold. The primary CNN "
-      f"averaged three seeds. Foundation model AUROCs: FMCIB {f3(SS['seed 1']['luna25']['FMCIB fully fine-tuned']['auc'])} and CT-FM "
-      f"{f3(SS['seed 1']['luna25']['CT-FM fully fine-tuned']['auc'])} in cross-validation; {f3(SS['seed 1']['nlst_independent']['FMCIB fully fine-tuned']['auc'])} "
-      f"and {f3(SS['seed 1']['nlst_independent']['CT-FM fully fine-tuned']['auc'])} in testing. Paired participant-level bootstrap. " + AB, size=8, bold_rows=bold)
+      [3.6, 3.4, 4.6, 4.6], "**Table S6** Single CNN seeds versus fully fine-tuned foundation models of the same seed",
+      "Each row pairs one CNN seed with the fully fine-tuned foundation models of the same seed; each is five fold models. The primary analysis "
+      "averaged three seeds for every model. Foundation model AUROCs by seed (FMCIB; CT-FM): " + "; ".join(
+          f"{sn}, {f3(v['luna25']['FMCIB fully fine-tuned']['auc'])} and {f3(v['luna25']['CT-FM fully fine-tuned']['auc'])} in cross-validation, "
+          f"{f3(v['nlst_independent']['FMCIB fully fine-tuned']['auc'])} and {f3(v['nlst_independent']['CT-FM fully fine-tuned']['auc'])} in testing"
+          for sn, v in SS.items()) + ". Paired participant-level bootstrap. " + AB, size=8, bold_rows=bold)
 
 # S6 operating point
 F = json.load(open(f"{P}/failures.json"))
@@ -292,7 +287,7 @@ table(d, ["Model", f"All ({A7['all']['n']}; {A7['all']['malig']})", f"Without pr
       f"Numbers in brackets: annotations; malignant. Of {c7['luna25_malignant']['total']} malignant LUNA25 annotations, {c7['luna25_malignant']['prediagnostic']} "
       f"were pre-diagnostic. Median automatic diameter: pre-diagnostic {mi['luna25_malig_prediag'][0]:.1f} mm, diagnosis-year "
       f"{mi['luna25_malig_diagyear'][0]:.1f} mm, benign {mi['luna25_benign'][0]:.1f} mm. Predictions are the same out-of-fold predictions; models "
-      "were not retrained. " + AB, size=8)
+      "were not retrained. –, pre-diagnostic versus benign not computed for the arms added in this revision (primary and best frozen). " + AB, size=8)
 # S8 robustness (primary comparison)
 blocks = []
 for sn, v in Q["size_strata"].items(): blocks.append((f"Automatic diameter {sn}", v))

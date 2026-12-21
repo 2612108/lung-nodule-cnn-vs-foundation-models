@@ -38,7 +38,7 @@ ax.text(14, 99, "Development", ha="center", va="top", fontweight="bold", color=I
 ax.text(54, 99, "Independent testing within the NLST", ha="center", va="top", fontweight="bold", color=INK)
 L = 14
 box("l1", L, 87, f"LUNA25 public\ntraining set\n{lu['participants']} participants\n{lu["n"]} annotations (one per\nnodule per screen)\n({lu['malig']} malignant)", fs=6.8)
-box("l2", L, 65, "Five-fold participant-level\ncross-validation\n(CNN 3 seeds; full\nfine-tuning 1 per fold)\n\nCompact CNN (CompactRes3D)\nFMCIB frozen / fine-tuned\nCT-FM frozen / fine-tuned", fs=6.8)
+box("l2", L, 65, "Five-fold participant-level\ncross-validation\n(CNN and full fine-\ntuning: 3 seeds)\n\nCompact CNN (CompactRes3D)\nFMCIB frozen / fine-tuned\nCT-FM frozen / fine-tuned", fs=6.8)
 box("l3", L, 43, "Fold models applied\nunchanged to the\nNLST test cohorts\n(no retraining,\nrecalibration or\nthreshold adjustment)", fs=6.8)
 down("l1", "l2"); down("l2", "l3")
 

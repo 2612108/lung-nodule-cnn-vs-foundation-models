@@ -1,0 +1,101 @@
+{
+ "note": "G9 (user approved 20/12/2026): FMCIB and CT-FM fully fine-tuned at 32 mm, 60 epochs, seeds 0/100/200 (per-fold seed = seed + k, as the\nCNN), 5-value LR grid on fold-0 inner validation (seed 0), LR reused for seeds 100/200. PRESPECIFIED 21/12/2026 before any G9 NLST result\nwas computed: G9 (3-seed average, exactly as the CNN's 3-seed average) is the PRIMARY fully fine-tuned arm; G5 (native input size,\n15 epochs, one seed) becomes a secondary arm.\nWrites preds/G9_<m>_full32_ens_oof.npy / _nlst.npy (mean of the 3 seeds' probabilities) and results/rev_g9.json (LUNA25 OOF only).",
+ "fmcib": {
+  "grid": [
+   "1e-06",
+   "3e-06",
+   "1e-05",
+   "3e-05",
+   "0.0001"
+  ],
+  "inner_val_auc": {
+   "1e-06": 0.8500709219858156,
+   "3e-06": 0.8648226950354609,
+   "1e-05": 0.8711111111111111,
+   "3e-05": 0.8987943262411348,
+   "0.0001": 0.8105437352245863
+  },
+  "chosen_lr": 3e-05,
+  "epochs": 60,
+  "mm": 32,
+  "bs": 16,
+  "luna25_oof_auc_per_seed": [
+   0.867062658235982,
+   0.8582652195704977,
+   0.8584178329542096
+  ],
+  "luna25_oof_auc_ensemble": 0.8690207682718383,
+  "best_epoch_per_fold": {
+   "G9_fmcib_full32_s0": [
+    34,
+    54,
+    56,
+    35,
+    41
+   ],
+   "G9_fmcib_full32_s100": [
+    34,
+    20,
+    47,
+    35,
+    35
+   ],
+   "G9_fmcib_full32_s200": [
+    57,
+    43,
+    42,
+    48,
+    54
+   ]
+  }
+ },
+ "ctfm": {
+  "grid": [
+   "1e-05",
+   "3e-05",
+   "0.0001",
+   "0.0003",
+   "0.001"
+  ],
+  "inner_val_auc": {
+   "1e-05": 0.8874468085106383,
+   "3e-05": 0.9065721040189125,
+   "0.0001": 0.8992198581560283,
+   "0.0003": 0.8999290780141844,
+   "0.001": 0.8874468085106383
+  },
+  "chosen_lr": 3e-05,
+  "epochs": 60,
+  "mm": 32,
+  "bs": 16,
+  "luna25_oof_auc_per_seed": [
+   0.8755646695197337,
+   0.8686665445759596,
+   0.8582186323270489
+  ],
+  "luna25_oof_auc_ensemble": 0.88247580676254,
+  "best_epoch_per_fold": {
+   "G9_ctfm_full32_s0": [
+    40,
+    22,
+    34,
+    29,
+    28
+   ],
+   "G9_ctfm_full32_s100": [
+    16,
+    7,
+    32,
+    36,
+    16
+   ],
+   "G9_ctfm_full32_s200": [
+    18,
+    32,
+    48,
+    27,
+    11
+   ]
+  }
+ }
+}

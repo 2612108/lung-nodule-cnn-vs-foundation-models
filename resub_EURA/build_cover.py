@@ -23,7 +23,8 @@ for t in ["Dear Editor,",
           "Brock comparison restricted to baseline screens. The test cohort is now described as independent testing within the NLST, not as "
           "external validation, and the conclusions are tempered.",
           f"In independent testing, the compact network reached an AUROC of {a(N, 'CNN')}; fully fine-tuned FMCIB and CT-FM reached "
-          f"{a(N, FM)} and {a(N, CT)} (differences {d(N, FM)} and {d(N, CT)}). In LUNA25 cross-validation the values were {a(L, 'CNN')}, "
+          f"{a(N, FM)} and {a(N, CT)} (differences {d(N, FM)} and {d(N, CT)}). After Holm adjustment, CT-FM did not differ significantly from the compact network "
+          f"and FMCIB was slightly lower, so neither foundation model brought a gain. In LUNA25 cross-validation the values were {a(L, 'CNN')}, "
           f"{a(L, FM)}, and {a(L, CT)}. Results by annotation source and size are reported in full, including those that do not favor the "
           "compact network.",
           "The study used only public, de-identified data. The code is public; the link is on the title page to keep the review blinded. The "

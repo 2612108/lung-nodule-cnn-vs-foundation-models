@@ -13,17 +13,17 @@ MODS = [("Compact CNN (0.21 M)", N["CNN"], LP["CNN"], "#2a78d6", "o"),
 
 if sys.argv[1] == "chart":
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 13})
-    fig, axs = plt.subplots(1, 2, figsize=(9.6, 4.2), sharey=True)
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15})
+    fig, axs = plt.subplots(1, 2, figsize=(9.6, 6.4), sharey=True)
     for j, (ax, title) in enumerate(zip(axs, ["All test nodules", "Same readers for both classes"])):
         for i, (lab, a, b, c, mk) in enumerate(MODS):
             r = a if j == 0 else b
             if r is None: continue
             yv = len(MODS) - 1 - i
             ax.plot(r["ci"], [yv, yv], color=c, lw=2.5, solid_capstyle="round")
-            ax.plot(r["auc"], yv, mk, color=c, ms=11, mfc="white" if i else c, mew=2)
-            ax.text(r["ci"][1] + 0.01, yv, f"{r['auc']:.2f}", va="center", fontsize=12, color="#222222")
-        ax.set_xlim(0.5, 1.03); ax.set_title(title, fontsize=13); ax.set_xlabel("AUROC (95% CI)")
+            ax.plot(r["auc"], yv, mk, color=c, ms=13, mfc="white" if i else c, mew=2)
+            ax.text(r["ci"][1] + 0.01, yv, f"{r['auc']:.2f}", va="center", fontsize=14, color="#222222")
+        ax.set_xlim(0.5, 1.03); ax.set_title(title, fontsize=15); ax.set_xlabel("AUROC (95% CI)")
         ax.grid(axis="x", color="#e6e6e6"); [ax.spines[s].set_visible(False) for s in ("top", "right", "left")]; ax.tick_params(axis="y", length=0)
     axs[0].set_yticks(range(len(MODS))); axs[0].set_yticklabels([m[0] for m in MODS][::-1])
     fig.tight_layout(); os.makedirs(f"{H}/figures", exist_ok=True); fig.savefig(f"{H}/figures/GA_chart.png", dpi=300, bbox_inches="tight"); print("chart ok")

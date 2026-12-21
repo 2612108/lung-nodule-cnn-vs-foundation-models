@@ -56,14 +56,14 @@ T(43, 102.3, "*one per nodule\nper screen", color=MUT, fontsize=5.6, linespacing
 panel("b", 60, 99, 113, 50, "Preprocessing: 1-mm voxels, cube size and intensity scaling")
 raw = np.asarray(RAW[iM]).astype(float)
 items = (("Compact CNN", 32, (-1000, 400), "32 mm = 32³ voxels\nclip to −1000…400 HU", COL["b"]),
-         ("FMCIB", 50, (-1024, 2048), "50 mm = 50³ voxels\nofficial scaling*", "#7a4b12"),
-         ("CT-FM", 64, (-1024, 2048), "64 mm = 64³ voxels\n−1024…2048 HU", "#7a4b12"))
+         ("FMCIB", 50, (-1024, 2048), "native: 50 mm = 50³ voxels\nofficial scaling*", "#7a4b12"),
+         ("CT-FM", 64, (-1024, 2048), "native: 64 mm = 64³ voxels\n−1024…2048 HU", "#7a4b12"))
 for k, (nm, c, (lo, hi), txt, ec) in enumerate(items):
     x = 64 + k * 36; sz = 22 * c / 64
     im(x + (22 - sz) / 2 + 3, 113 + (22 - sz) / 2, sz, sz, ctr(raw, c), lo, hi, ec=ec, lw=1.0)
     bg.add_patch(Rectangle((x + 3, 113), 22, 22, fill=False, ec=MUT, lw=0.5, ls=(0, (2, 1.5)), zorder=5))
     T(x + 14, 139.5, nm, weight="bold"); T(x + 14, 108.2, txt, linespacing=1.25, fontsize=6.3)
-T(116.5, 102.6, "Dashed square = 64-mm field. *(max(HU, −1024) + 1024) / 3072 for full fine-tuning and G3; the original\nconfiguration used clip((HU + 1024) / 4096, 0, 1). Frozen models were also tested at 32–64 mm (G3a)", color=MUT, fontsize=5.6, linespacing=1.15)
+T(116.5, 102.6, "Dashed square = 64-mm field; G9 used the 32-mm cube. *(max(HU, −1024) + 1024) / 3072 for G3, G5, G9;\noriginal configuration clip((HU + 1024) / 4096, 0, 1). Frozen models also tested at 32–64 mm (G3a)", color=MUT, fontsize=5.6, linespacing=1.15)
 
 # c architectures ---------------------------------------------------------------------------------------------------------------
 panel("c", 1, 45, 172, 50, "Models compared: orange = trained in the primary arm; hatched = pretrained weights")
@@ -86,7 +86,7 @@ for k, (nm, tot, blk_, dim) in enumerate((("FMCIB: ResNet-50×2, 184 M", "50-mm 
     box(x0 + 27.5, 70, 11, 8, "last\nblock", COL["b"], fill=TRAIN, hatch="////", fontsize=5.8, linespacing=1.05)
     box(x0 + 40, 70, 11, 8, "linear\nhead", COL["b"], fill=TRAIN, fontsize=5.6, linespacing=1.05)
     arr((x0 + 26, 74), (x0 + 27.5, 74), lw=0.7); arr((x0 + 38.5, 74), (x0 + 40, 74), lw=0.7)
-    T(x0 + 25.5, 62.5, ("Primary: full fine-tuning, all 184 M trained,\nCNN augmentation, 15 epochs (G5)", "Primary: full fine-tuning, all 77.8 M trained,\nCNN augmentation, 15 epochs (G5)")[k], fontsize=5.9, color=COL["e"], weight="bold", linespacing=1.2)
+    T(x0 + 25.5, 62.5, ("Primary (G9): full fine-tuning, all 184 M\ntrained; 32 mm, 60 epochs, 3 seeds", "Primary (G9): full fine-tuning, all 77.8 M\ntrained; 32 mm, 60 epochs, 3 seeds")[k], fontsize=5.9, color=COL["e"], weight="bold", linespacing=1.2)
     T(x0 + 25.5, 54.8, f"Secondary: frozen (logistic regression on\n{dim}-d features), or {blk_} only\n(no augmentation)", fontsize=5.9, color=MUT, linespacing=1.15)
     T(x0 + 25.5, 48.3, ("Original configuration: old intensity scaling", "Also LoRA, rank 8 (G6)")[k], fontsize=5.6, color=MUT, style="italic")
 
@@ -98,7 +98,7 @@ for f in range(5):
 T(20.5, 30.8, "5 participant-level folds", fontsize=6.3)
 T(20.5, 4.8, "held-out fold (hatched)\nscored once", fontsize=6.0, color=MUT, linespacing=1.15)
 T(59, 26.5, "Inner validation: 15% of\ntraining participants picks\nthe checkpoint (best AUROC)\nor the C of the logistic model", fontsize=6.2, linespacing=1.2)
-T(59, 10.5, "3 seeds for the CNN;\nablations G1 (augmentation),\nG2 (cube size), G7 (training\nfraction), G3, G5, G6, G8", fontsize=6.2, linespacing=1.2)
+T(59, 10.5, "3 seeds for the CNN and G9;\nablations G1 (augmentation),\nG2 (cube size), G7 (training\nfraction), G3, G5, G6, G8", fontsize=6.2, linespacing=1.2)
 
 # e testing -------------------------------------------------------------------------------------------------------------------------
 panel("e", 88, 1, 85, 40, "Independent testing within the NLST")
