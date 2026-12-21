@@ -133,6 +133,16 @@ METHODS = [
     "**S10. Demographic and smoking variables (exploratory).** Age, sex, race, and smoking status at enrollment were taken from the public NLST "
     "participant table and joined to LUNA25 by participant identifier. Logistic regression with the same folds was fitted on these variables "
     "alone and combined with the CNN logit.",
+    "**S11. Reporting details (STARD 2015, CLAIM 2024).** This is a retrospective secondary analysis of public data. No sample size was "
+    "calculated in advance: all eligible annotations in the public collections were used, so the cohorts are convenience series defined by "
+    "annotation availability, and precision is given by the 95% CIs. The NLST is registered at ClinicalTrials.gov (NCT00047385); this "
+    "analysis was not registered separately. Images followed the NLST low-dose protocol (multidetector CT, 120–140 kVp, 40–80 mAs) described "
+    "in the NLST report cited in the main text. We used the native series and did not select by scanner, kernel, or slice thickness. The index "
+    "tests received only the image cube and no clinical data. The reference standard came from trial records and from annotations made before "
+    "and independently of this study. Thresholds were fixed in LUNA25 before the independent cohort was scored. Every eligible nodule received "
+    "a score from every model, so no index-test result was missing. Annotator numbers and qualifications are those of the public annotation "
+    "projects (described in their dataset publications); we did not measure inter-reader agreement. Trained model weights are available from "
+    "the corresponding author on request; the code is public.",
 ]
 for item in METHODS:
     if isinstance(item, tuple): eq_paragraph(d, EQ[item[0]], item[1])
