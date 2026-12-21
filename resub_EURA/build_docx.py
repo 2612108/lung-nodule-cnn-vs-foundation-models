@@ -268,20 +268,22 @@ def build_tables(d):
              "60 epochs; batch 32; AdamW, LR 10⁻³", "None (inherited settings)"],
             ["FMCIB frozen, original configuration", "50 mm; 50³", "clip((HU + 1024)/4096, 0, 1)§", "184 / 0.004", "None", "Logistic regression", "C by inner 4-fold CV"],
             ["FMCIB last block, original configuration", "50 mm; 50³", "As above§", "184 / 36.7", "None (cached features)", "15 epochs; AdamW, LR 10⁻⁵ (block), 10⁻³ (head)", "None"],
-            ["FMCIB full fine-tuning (G5; primary)", "50 mm; 50³", "Official†", "184 / 184", "As compact CNN", "15 epochs; batch 16; AdamW, LR 10⁻⁵", "LR grid {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on inner validation"],
+            ["FMCIB full fine-tuning (G9; primary)", "32 mm; 32³", "Official†", "184 / 184", "As compact CNN", "60 epochs; batch 16; AdamW, LR 3·10⁻⁵; three seeds", "LR grid {10⁻⁶, 3·10⁻⁶, 10⁻⁵, 3·10⁻⁵, 10⁻⁴} on inner validation"],
+            ["FMCIB full fine-tuning, native size (G5)", "50 mm; 50³", "Official†", "184 / 184", "As compact CNN", "15 epochs; batch 16; AdamW, LR 10⁻⁵; one seed", "LR grid {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on inner validation"],
             ["CT-FM frozen, original configuration", "64 mm; 64³", "clip((HU + 1024)/3072, 0, 1)", "77.8 / 0.0005", "None", "Logistic regression", "C by inner 4-fold CV"],
             ["CT-FM last block, original configuration", "64 mm; 64³", "As above", "77.8 / 14.2", "None (cached features)", "15 epochs; AdamW, LR 10⁻⁵ (block), 10⁻³ (head)", "None"],
             ["CT-FM LoRA (G6)", "64 mm; 64³", "As above", "79.2 / 1.4", "As compact CNN", "Rank 8, last two stages; 15 epochs; batch 16; AdamW, LR 10⁻³", "LR grid {10⁻⁴, 3·10⁻⁴, 10⁻³} on inner validation"],
-            ["CT-FM full fine-tuning (G5; primary)", "64 mm; 64³", "As above", "77.8 / 77.8", "As compact CNN", "15 epochs; batch 16; AdamW, LR 10⁻⁴", "LR grid {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on inner validation"],
+            ["CT-FM full fine-tuning (G9; primary)", "32 mm; 32³", "As above", "77.8 / 77.8", "As compact CNN", "60 epochs; batch 16; AdamW, LR 3·10⁻⁵; three seeds", "LR grid {10⁻⁵, 3·10⁻⁵, 10⁻⁴, 3·10⁻⁴, 10⁻³} on inner validation"],
+            ["CT-FM full fine-tuning, native size (G5)", "64 mm; 64³", "As above", "77.8 / 77.8", "As compact CNN", "15 epochs; batch 16; AdamW, LR 10⁻⁴; one seed", "LR grid {10⁻⁵, 3·10⁻⁵, 10⁻⁴} on inner validation"],
             ["LUNA25 baseline (G8)", "50 mm; 64³", "−1000 to 400 HU, clipped", "12.3 / 12.3", "Rotation ±20°, translation", "10 epochs; batch 32; Adam, LR 10⁻⁴", "None (published recipe)"]]
     table(d, ["Model", "Input (field; voxels)", "Intensity scaling", "Parameters, total / trained (million)", "Augmentation", "Training", "Tuning"],
           rows, [3.1, 1.9, 2.6, 2.1, 2.8, 2.9, 2.4],
           "**Table 2** Models compared",
           "All inputs were resampled to 1-mm voxels and centered on the annotation; voxels outside the scan were set to −1024 HU. Trained models "
-          "used five participant-level folds and the checkpoint with the highest inner-validation AUROC; the CNN and last-block models used three seeds, "
-          "fully fine-tuned models one per fold. Frozen models train only a "
+          "used five participant-level folds and the checkpoint with the highest inner-validation AUROC; the CNN, last-block, and G9 models used three seeds (per-fold seed = seed + fold) "
+          "whose probabilities were averaged; G5 used one seed. In G9 the learning rate was chosen on fold-1 inner validation of the first seed and reused. Frozen models train only a "
           "logistic regression on 4096 (FMCIB) or 512 (CT-FM) features. §Original configuration, following an earlier release of the FMCIB package; frozen models were also re-extracted at 32–64 mm with the official scaling (G3a). "
-          "†(max(HU, −1024) + 1024)/3072, used in ablation G3 and in G5. LR, learning rate; LoRA, low-rank adaptation; " + ABBR_T, size=7.5)
+          "†(max(HU, −1024) + 1024)/3072, used in ablation G3, G5, and G9. LR, learning rate; LoRA, low-rank adaptation; " + ABBR_T, size=7.5)
 
     # Table 3: discrimination (primary comparison first)
     QL, QN, QO, QP = Q["luna25"], Q["nlst_independent"], Q["luna25_op90"], Q["nlst_independent_op90"]
@@ -291,15 +293,17 @@ def build_tables(d):
             "FMCIB frozen, best": f"FMCIB frozen, {sel['FMCIB']['chosen'].split(', ', 1)[1]}", "CT-FM frozen, best": f"CT-FM frozen, {sel['CT-FM']['chosen'].split(', ', 1)[1]}",
             "FMCIB frozen, original configuration": "FMCIB frozen", "FMCIB last block, original configuration": "FMCIB, last block",
             "CT-FM frozen, original configuration": "CT-FM frozen", "CT-FM last block, original configuration": "CT-FM, last block",
+            "FMCIB fully fine-tuned, native size": "FMCIB, full fine-tuning, 50 mm, 15 epochs", "CT-FM fully fine-tuned, native size": "CT-FM, full fine-tuning, 64 mm, 15 epochs",
             "Size (automatic)": "Automatic size"}
     def r3(k):
         return [LAB3[k], ac(QL[k]), dd(QL[k].get("diff_vs_CNN")) if k != "CNN" else "Reference", sc(QO[k], "spec") if k in QO else "–",
                 ac(QN[k]), dd(QN[k].get("diff_vs_CNN")) if k != "CNN" else "Reference", f"{sc(QP[k], 'sens')} / {sc(QP[k], 'spec')}" if k in QP else "–"]
     rows = [["A. Primary comparison", "", "", "", "", "", ""]] + [r3(k) for k in Q["primary"]]
-    rows += [["B. Best frozen configuration (secondary)", "", "", "", "", "", ""]] + [r3(k) for k in Q["secondary_best_frozen"]]
-    rows += [["C. Original configuration (secondary)", "", "", "", "", "", ""]] + [r3(k) for k in Q["original"]]
+    rows += [["B. Full fine-tuning at native input size (secondary)", "", "", "", "", "", ""]] + [r3(k) for k in Q["secondary_ft_native"]]
+    rows += [["C. Best frozen configuration (secondary)", "", "", "", "", "", ""]] + [r3(k) for k in Q["secondary_best_frozen"]]
+    rows += [["D. Original configuration (secondary)", "", "", "", "", "", ""]] + [r3(k) for k in Q["original"]]
     FL, FN = F["LUNA25_OOF_ref_CNN"], F["NLST_ref_CNN"]; k8 = "G8b LUNA25 baseline retrained"
-    rows += [["D. Other comparators", "", "", "", "", "", ""], r3("Size (automatic)"),
+    rows += [["E. Other comparators", "", "", "", "", "", ""], r3("Size (automatic)"),
              ["LUNA25 baseline, retrained in our folds", ac(FL[k8]), dd(FL[k8]["diff_vs_CNN"]), "–", ac(FN[k8]), dd(FN[k8]["diff_vs_CNN"]), "–"]]
     k = "G8a LUNA25 baseline released"
     rows.append(["LUNA25 baseline, released weights", "Not applicable‡", "–", "–", ac(FN[k]), dd(FN[k]["diff_vs_CNN"]), "–"])
@@ -310,14 +314,15 @@ def build_tables(d):
           rows, [3.4, 2.3, 2.9, 2.2, 2.3, 2.9, 3.4],
           f"**Table 3** Discrimination in LUNA25 cross-validation ({lu['participants']} participants, {lu['n']} annotations, {lu['malig']} malignant) "
           f"and in independent testing within the NLST ({ni['participants']} participants, {ni['n']} nodules, {ni['malig']} malignant)",
-          "The primary comparison is the compact CNN versus each foundation model fully fine-tuned with the CNN augmentation, in the NLST cohort; "
+          "The primary comparison is the compact CNN versus each foundation model fully fine-tuned under the CNN protocol (32 mm, CNN augmentation, "
+          "60 epochs, three seeds averaged), in the NLST cohort; "
           f"Holm-adjusted p values: FMCIB {pfmt(hq['FMCIB fully fine-tuned']).replace('*', '')}, CT-FM {pfmt(hq['CT-FM fully fine-tuned']).replace('*', '')}. "
           "Other rows are secondary. The best frozen configuration of each foundation model was chosen by LUNA25 out-of-fold AUROC among input sizes "
           "and augmented features. The original configuration used FMCIB at 50 mm with clip((HU + 1024)/4096, 0, 1) and CT-FM at 64 mm. "
-          "LUNA25: pooled out-of-fold predictions (CNN, mean over three seeds). NLST: mean of the fold (and seed) models, applied without recalibration "
+          "LUNA25: pooled out-of-fold predictions (CNN and primary foundation models, mean over three seeds). NLST: mean of the fold (and seed) models, applied without recalibration "
           "or threshold change. CIs and p values from paired participant-level bootstrap (2000 resamples); positive differences favor the CNN. "
           "‡The released weights were trained on all of LUNA25. NLST, National Lung Screening Trial; " + ABBR_T, size=7.0,
-          bold_rows=(0, 4, 7, 12))
+          bold_rows=tuple(i for i, r in enumerate(rows) if r[1] == "" and r[0][:3] in ("A. ", "B. ", "C. ", "D. ", "E. ")))
 
     # Table 4: ablation
     GL, GN = G["LUNA25_5fold_OOF"], G["NLST_independent"]; C10 = C["C10"]
@@ -345,8 +350,8 @@ def build_tables(d):
              farm("G3b FMCIB augmented probe", "G3b FMCIB frozen", "8 augmented views per training annotation"),
              farm("G3b CT-FM augmented probe", "G3b CT-FM frozen", "8 augmented views per training annotation"),
              ["C. Other adaptations and comparator", "", "", "", "", ""],
-             farm("G5 FMCIB full fine-tuning", "G5 FMCIB", "Full fine-tuning with augmentation"),
-             farm("G5 CT-FM full fine-tuning", "G5 CT-FM", "Full fine-tuning with augmentation"),
+             farm("G5 FMCIB full fine-tuning", "G5 FMCIB", "Full fine-tuning with augmentation, 50 mm, 15 epochs, one seed"),
+             farm("G5 CT-FM full fine-tuning", "G5 CT-FM", "Full fine-tuning with augmentation, 64 mm, 15 epochs, one seed"),
              farm("G6 CT-FM LoRA", "G6 CT-FM", "LoRA (rank 8) with augmentation"),
              farm("G8b LUNA25 baseline retrained", "G8b LUNA25 baseline", "Published recipe, retrained in our folds")]
     table(d, ["Arm", "Factor changed", "LUNA25 AUROC (95% CI)", "Arm minus reference CNN (95% CI); p", "NLST AUROC (95% CI)",

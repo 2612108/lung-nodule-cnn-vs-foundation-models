@@ -1,5 +1,6 @@
 """Primary analysis of the resubmission (user decision 20/12/2026): compact CNN versus each foundation model in its best adaptation.
-Primary comparators: FMCIB and CT-FM fully fine-tuned with the CNN augmentation (G5), the adaptation closest to CNN training.
+Primary comparators: FMCIB and CT-FM fully fine-tuned with the CNN augmentation under the CNN protocol (G9: 32 mm, 60 epochs, three seeds
+averaged as for the CNN; prespecified 21/12/2026 before G9 NLST results). G5 (native input size, 15 epochs, one seed) is secondary.
 Secondary comparators: the best frozen configuration of each foundation model, chosen by LUNA25 out-of-fold AUROC only (never NLST),
 and the original configurations (old FMCIB scaling 50 mm, CT-FM 64 mm, frozen and last-block fine-tuned).
 Reads saved predictions only; trains nothing. Writes revision_EURA/results/rev_primary.json (rev_cpu.json and paper_stats.json untouched).
@@ -16,7 +17,8 @@ PR = os.path.expanduser("~/paper_fm/revision_EURA/preds")
 t0 = time.time()
 D = rca.load()
 ld = lambda t: (np.load(f"{PR}/{t}_oof.npy"), np.load(f"{PR}/{t}_nlst.npy"))
-ADD = {"FMCIB fully fine-tuned": "G5_fmcib_full", "CT-FM fully fine-tuned": "G5_ctfm_full"}
+ADD = {"FMCIB fully fine-tuned": "G9_fmcib_full32_ens", "CT-FM fully fine-tuned": "G9_ctfm_full32_ens",
+       "FMCIB fully fine-tuned, native size": "G5_fmcib_full", "CT-FM fully fine-tuned, native size": "G5_ctfm_full"}
 FROZEN_CAND = {"FMCIB": {"FMCIB frozen, original configuration": None, "FMCIB frozen, 32 mm": "G3a_fmcib_off32", "FMCIB frozen, 50 mm": "G3a_fmcib_off50",
                          "FMCIB frozen, 64 mm": "G3a_fmcib_off64", "FMCIB frozen, augmented features": "G3b_fmcib_aug8"},
                "CT-FM": {"CT-FM frozen, original configuration": None, "CT-FM frozen, 32 mm": "G3a_ctfm_32", "CT-FM frozen, 48 mm": "G3a_ctfm_48",
@@ -35,11 +37,12 @@ for fm, cands in FROZEN_CAND.items():
     D["L"][f"{fm} frozen, best"] = D["L"][best]; D["NS"][f"{fm} frozen, best"] = D["NS"][best]
 PRIMARY = ["CNN", "FMCIB fully fine-tuned", "CT-FM fully fine-tuned"]
 BEST = ["FMCIB frozen, best", "CT-FM frozen, best"]
-ALL = PRIMARY + BEST + list(ORIG) + ["Size (automatic)"]
-PROB = PRIMARY + BEST + list(ORIG)
+G5S = ["FMCIB fully fine-tuned, native size", "CT-FM fully fine-tuned, native size"]
+ALL = PRIMARY + BEST + G5S + list(ORIG) + ["Size (automatic)"]
+PROB = PRIMARY + BEST + G5S + list(ORIG)
 SUB = PRIMARY + BEST + ["Size (automatic)"]          # models shown in subset analyses
 rca.MODELS = SUB
-out = {"note": __doc__, "selection_frozen_best": sel_rule, "primary": PRIMARY, "secondary_best_frozen": BEST, "original": list(ORIG)}
+out = {"note": __doc__, "selection_frozen_best": sel_rule, "primary": PRIMARY, "secondary_best_frozen": BEST, "secondary_ft_native": G5S, "original": list(ORIG)}
 
 # ---------------- LUNA25 cross-validation and independent testing
 M = D["M"]; ind = D["ind"]; y = M.label.values[ind].astype(int); pid = M.PatientID.values[ind]

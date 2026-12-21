@@ -187,7 +187,7 @@ m = np.load(f"{EXP}/luna25_meta.npz", allow_pickle=True); y = m["label"].astype(
 S = {"CNN": np.mean([np.load(f"{EXP}/preds/luna25_{t}_oof.npy") for t in ("cvck", "cv_s1", "cv_s2")], 0),
      "FMCIB frozen": np.load(f"{P}/feats/fmcib_oof_nested.npy"), "FMCIB fine-tuned": sig(np.load(f"{P}/feats/ft_fmcib_oof.npy")).mean(0),
      "CT-FM frozen": np.load(f"{P}/feats/ctfm_l4_oof_nested.npy"), "CT-FM fine-tuned": sig(np.load(f"{P}/feats/ft_ctfm_oof.npy")).mean(0)}
-for k, t in (("FMCIB fully fine-tuned", "G5_fmcib_full"), ("CT-FM fully fine-tuned", "G5_ctfm_full")):
+for k, t in (("FMCIB fully fine-tuned", "G9_fmcib_full32_ens"), ("CT-FM fully fine-tuned", "G9_ctfm_full32_ens")):
     S[k] = np.load(f"{P}/revision_EURA/preds/{t}_oof.npy"); assert abs(roc_auc_score(y, S[k]) - Q["luna25"][k]["auc"]) < 1e-9
 S = {k: S[k] for k in ("CNN", "FMCIB fully fine-tuned", "CT-FM fully fine-tuned", "FMCIB frozen", "FMCIB fine-tuned", "CT-FM frozen", "CT-FM fine-tuned")}
 assert abs(roc_auc_score(y, S["CNN"]) - R["luna25"]["CNN"]["auc"]) < 1e-3

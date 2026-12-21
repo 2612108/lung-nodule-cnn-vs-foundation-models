@@ -22,11 +22,11 @@ def best(fm):
 m = np.load(f"{EXP}/luna25_meta.npz", allow_pickle=True); y = m["label"].astype(int)
 fb, cb = best("FMCIB"), best("CT-FM")
 L = {"Compact CNN": np.mean([np.load(f"{EXP}/preds/luna25_{t}_oof.npy") for t in ("cvck", "cv_s1", "cv_s2")], 0),
-     "FMCIB fully fine-tuned": np.load(f"{PD}/G5_fmcib_full_oof.npy"), "CT-FM fully fine-tuned": np.load(f"{PD}/G5_ctfm_full_oof.npy"),
+     "FMCIB fully fine-tuned": np.load(f"{PD}/G9_fmcib_full32_ens_oof.npy"), "CT-FM fully fine-tuned": np.load(f"{PD}/G9_ctfm_full32_ens_oof.npy"),
      "FMCIB frozen, best": fb[0], "CT-FM frozen, best": cb[0], "Size (automatic)": np.cbrt(np.load(f"{P}/feats/auto_vol.npy"))}
 M = pd.read_csv(f"{P}/feats/nlst_meta.csv", dtype={"PatientID": str}); Z = np.load(f"{P}/feats/nlst_scores.npz")
 pre = pd.read_csv(f"{P}/feats/nlst_meta_time.csv").prediag.values
-NS = {"Compact CNN": Z["CNN"], "FMCIB fully fine-tuned": np.load(f"{PD}/G5_fmcib_full_nlst.npy"), "CT-FM fully fine-tuned": np.load(f"{PD}/G5_ctfm_full_nlst.npy"),
+NS = {"Compact CNN": Z["CNN"], "FMCIB fully fine-tuned": np.load(f"{PD}/G9_fmcib_full32_ens_nlst.npy"), "CT-FM fully fine-tuned": np.load(f"{PD}/G9_ctfm_full32_ens_nlst.npy"),
       "FMCIB frozen, best": fb[1], "CT-FM frozen, best": cb[1], "Size (automatic)": Z["Size (automatic)"]}
 ind = (M.label.values >= 0) & ~pre & ~M.in_luna25.values; lidc = ind & (M.source == "lidc_annot_nlst501").values
 B = M[["aid"]].merge(pd.read_csv(f"{P}/feats/nlst_brock.csv"), on="aid", how="left")
