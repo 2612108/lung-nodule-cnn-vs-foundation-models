@@ -25,8 +25,8 @@ H = os.path.dirname(os.path.abspath(__file__)); P = os.path.dirname(H); OUT = f"
 RES = f"{P}/revision_EURA/results"
 R = json.load(open(f"{P}/paper_stats.json")); C = json.load(open(f"{RES}/rev_cpu.json")); G = json.load(open(f"{RES}/rev_gpu_G1G2G7.json"))
 F = json.load(open(f"{RES}/rev_gpu_G3G8.json")); Q = json.load(open(f"{RES}/rev_primary.json"))
-K = json.load(open(f"{RES}/rev_c11_center.json")); KS = json.load(open(f"{RES}/rev_c11_sensitivity.json")); SC = json.load(open(f"{RES}/rev_scanner.json"))
-SRCS = {"R": R, "C": C, "G": G, "F": F, "Q": Q, "K": K, "KS": KS, "SC": SC}
+K = json.load(open(f"{RES}/rev_c11_center.json")); KS = json.load(open(f"{RES}/rev_c11_sensitivity.json")); SC = json.load(open(f"{RES}/rev_scanner.json")); G10J = json.load(open(f"{RES}/rev_gpu_G10.json"))
+SRCS = {"R": R, "C": C, "G": G, "F": F, "Q": Q, "K": K, "KS": KS, "SC": SC, "H": G10J}
 SRC = open(f"{H}/manuscript_src.md").read()
 VERSION = "Claude Opus 5.5 (Anthropic)"
 
@@ -354,15 +354,22 @@ def build_tables(d):
              farm("G5 FMCIB full fine-tuning", "G5 FMCIB", "Full fine-tuning with augmentation, 50 mm, 15 epochs, one seed"),
              farm("G5 CT-FM full fine-tuning", "G5 CT-FM", "Full fine-tuning with augmentation, 64 mm, 15 epochs, one seed"),
              farm("G6 CT-FM LoRA", "G6 CT-FM", "LoRA (rank 8) with augmentation"),
-             farm("G8b LUNA25 baseline retrained", "G8b LUNA25 baseline", "Published recipe, retrained in our folds")]
+             farm("G8b LUNA25 baseline retrained", "G8b LUNA25 baseline", "Published recipe, retrained in our folds"),
+             ["D. Fully fine-tuned foundation models with less data (G10, three seeds each)", "", "", "", "", ""]]
+    for mdl in ("FMCIB", "CT-FM"):
+        for fp in ("50%", "25%", "10%"):
+            k = f"{mdl} {fp} training"; hl, hn = G10J["vs_CNN_same_fraction"][fp]["LUNA25_5fold_OOF"], G10J["vs_CNN_same_fraction"][fp]["NLST_independent"]
+            rows.append([f"G10 {mdl}", f"{fp} of training participants (vs CNN G7 at {fp})", ac(hl[k]), dd(hl[k]["diff_vs_CNN"], flip=True), ac(hn[k]), dd(hn[k]["diff_vs_CNN"], flip=True)])
     table(d, ["Arm", "Factor changed", "LUNA25 AUROC (95% CI)", "Arm minus reference CNN (95% CI); p", "NLST AUROC (95% CI)",
               "Arm minus reference CNN (95% CI); p"], rows, [3.2, 3.6, 2.5, 3.0, 2.5, 3.0],
           "**Table 4** Ablation: one factor changed at a time",
           "Each arm kept the folds, inner validation set, and checkpoint rule of the reference. LUNA25: pooled out-of-fold AUROC; for frozen "
           "models at reduced fractions, mean over three random draws of participants with a bootstrap CI. Differences are paired participant-level "
           "bootstrap (2000 resamples); negative values mean the arm is worse than the reference CNN. NLST, independent cohort "
-          f"({ni['participants']} participants, {ni['n']} nodules). LoRA, low-rank adaptation; NLST, National Lung Screening Trial; " + ABBR_T,
-          size=7.5, bold_rows=(0, 9, len(rows) - 5))
+          f"({ni['participants']} participants, {ni['n']} nodules). In section D, the reference is the CNN trained on the same participants (G7, three seeds); "
+          "the foundation models were fully fine-tuned under the primary protocol (32 mm, 60 epochs, learning rate of the primary runs). "
+          "LoRA, low-rank adaptation; NLST, National Lung Screening Trial; " + ABBR_T,
+          size=7.5, bold_rows=tuple(i for i, r in enumerate(rows) if r[1] == "" and r[0][:3] in ("A. ", "B. ", "C. ", "D. ")))
 
     # Table 5: Brock comparison and calibration (primary comparison)
     A, T0, VA, VT = Q["linked"], Q["linked_T0"], Q["linked_vs_brock"], Q["linked_T0_vs_brock"]
@@ -415,8 +422,8 @@ CAPTIONS = [
     "squares) for the reference compact CNN, its ablation arms (G1, no or reduced augmentation; G2, larger cube), and the original foundation "
     "model configurations, followed by the added foundation model arms (G3a, matched input size; G3b, augmented features; G5, full fine-tuning; G6, "
     "low-rank adaptation (LoRA)) and the LUNA25 baseline (G8). Dotted vertical lines mark the reference CNN. **b** Learning curve: LUNA25 out-of-fold AUROC (95% CI error bars) when each "
-    "training fold keeps 10%, 25%, 50%, or 100% of its participants; compact CNN (G7, three seeds) and frozen foundation models (three random "
-    "draws). AUROC, area under the receiver operating characteristic curve; CI, confidence "
+    "training fold keeps 10%, 25%, 50%, or 100% of its participants; compact CNN (G7, three seeds), frozen foundation models (three random "
+    "draws), and fully fine-tuned foundation models (G10, three seeds; the 100% point is the primary run). Filled markers, trained networks; open markers, frozen features. AUROC, area under the receiver operating characteristic curve; CI, confidence "
     "interval; CNN, convolutional neural network; CT-FM, CT foundation model; FMCIB, foundation model for cancer imaging biomarkers; NLST, "
     "National Lung Screening Trial",
     "**Fig. 5** Calibration curves (deciles of predicted probability) of the compact CNN, the fully fine-tuned foundation models, and the best "

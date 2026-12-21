@@ -1,4 +1,8 @@
-{"headline": "Fine-tuned under the same protocol, CT foundation models brought no gain over a 0.21-million-parameter CNN",
- "points": ["CT-FM: no significant difference from the CNN (Holm p = 0.09)",
-            "FMCIB: slightly lower (difference 0.009, Holm p = 0.02)",
-            "Frozen foundation models and nodule size alone were clearly worse"]}
+{
+ "headline": "With all training data, fine-tuned CT foundation models brought no gain over a 0.21-million-parameter CNN; with 10% of the data, they were better",
+ "points": [
+  "CT-FM: no significant difference from the CNN (Holm p = 0.09)",
+  "FMCIB: slightly lower (difference 0.009, Holm p = 0.02)",
+  "With 10% of training participants: FMCIB 0.915 and CT-FM 0.905 vs CNN 0.887"
+ ]
+}

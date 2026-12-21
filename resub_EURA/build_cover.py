@@ -1,10 +1,10 @@
 """Cover letter for the resubmission (out/Cover_letter.docx). Title read from manuscript_src.md; every number read from the result files
 (rev_primary.json), so the letter always matches the manuscript.   ~/paper_fm/venv/bin/python build_cover.py"""
 from docx.shared import Pt
-from build_docx import new_doc, para, blocks, OUT, Q
+from build_docx import new_doc, para, blocks, OUT, Q, G10J
 
 TITLE = blocks["TITLE"][0].strip()
-N = Q["nlst_independent"]; L = Q["luna25"]
+N = Q["nlst_independent"]; L = Q["luna25"]; H10 = G10J["vs_CNN_same_fraction"]["10%"]["NLST_independent"]
 a = lambda r, k: f"{r[k]['auc']:.3f}"
 def d(r, k):
     x = r[k]["diff_vs_CNN"]; return f"{x['d']:.3f} (95% CI {x['ci'][0]:.3f}, {x['ci'][1]:.3f})"
@@ -24,8 +24,9 @@ for t in ["Dear Editor,",
           "external validation, and the conclusions are tempered.",
           f"In independent testing, the compact network reached an AUROC of {a(N, 'CNN')}; fully fine-tuned FMCIB and CT-FM reached "
           f"{a(N, FM)} and {a(N, CT)} (differences {d(N, FM)} and {d(N, CT)}). After Holm adjustment, CT-FM did not differ significantly from the compact network "
-          f"and FMCIB was slightly lower, so neither foundation model brought a gain. In LUNA25 cross-validation the values were {a(L, 'CNN')}, "
-          f"{a(L, FM)}, and {a(L, CT)}. Results by annotation source and size are reported in full, including those that do not favor the "
+          f"and FMCIB was slightly lower, so with all training data neither foundation model brought a gain. In LUNA25 cross-validation the values were {a(L, 'CNN')}, "
+          f"{a(L, FM)}, and {a(L, CT)}. With 10% of the training participants, both foundation models were better than the compact network "
+          f"trained on the same participants ({a(H10, 'FMCIB 10% training')} and {a(H10, 'CT-FM 10% training')} vs {a(H10, 'CNN')} in testing). Results by annotation source and size are reported in full, including those that do not favor the "
           "compact network.",
           "The study used only public, de-identified data. The code is public; the link is on the title page to keep the review blinded. The "
           "manuscript is not under consideration elsewhere. All authors approved the submission and declare no conflicts of interest and no "

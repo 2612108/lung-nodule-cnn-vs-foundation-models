@@ -1,12 +1,12 @@
 """Figure 4: ablation and learning curve. Numbers are read from the scored result files only:
-revision_EURA/results/rev_gpu_G1G2G7.json (G1, G2, G7), rev_cpu.json (frozen-FM learning curve) and paper_stats.json.
+revision_EURA/results/rev_gpu_G1G2G7.json (G1, G2, G7), rev_cpu.json (frozen-FM learning curve), rev_gpu_G10.json (fully fine-tuned FM learning curve) and paper_stats.json.
 Arms G3, G5, G6 and G8 come from rev_gpu_G3G8.json.
 Writes figures/Figure_4.*"""
 import os, sys, json, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from figcommon import save, P, plt
 RES = f"{P}/revision_EURA/results"
-G = json.load(open(f"{RES}/rev_gpu_G1G2G7.json")); C = json.load(open(f"{RES}/rev_cpu.json")); R = json.load(open(f"{P}/paper_stats.json"))
+G = json.load(open(f"{RES}/rev_gpu_G1G2G7.json")); HG = json.load(open(f"{RES}/rev_gpu_G10.json")); C = json.load(open(f"{RES}/rev_cpu.json")); R = json.load(open(f"{P}/paper_stats.json"))
 L, N = dict(G["LUNA25_5fold_OOF"]), dict(G["NLST_independent"])
 for k in ("FMCIB frozen", "CT-FM frozen", "FMCIB fine-tuned", "CT-FM fine-tuned"): L[k] = R["luna25"][k]; N[k] = R["nlst_independent"][k]
 rows = [("CNN", "Compact CNN, 32 mm, full augmentation (reference)"), ("G1 jitter only", "G1: ±4-voxel shift only"),
@@ -37,10 +37,13 @@ fr = [0, 1, 2, 3]
 cnn = [G["LUNA25_5fold_OOF"][f"G7 {p}% training"] for p in (10, 25, 50)] + [G["LUNA25_5fold_OOF"]["CNN"]]
 for name, pts, c, mk, ls in (("Compact CNN", cnn, "#2a78d6", "o", "-"),
                             ("FMCIB frozen\n(original configuration)", [C["C10"]["FMCIB frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#d9622b", "s", (0, (5, 2))),
-                            ("CT-FM frozen\n(original configuration)", [C["C10"]["CT-FM frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#1a8a5f", "^", (0, (1, 1.2)))):
+                            ("CT-FM frozen\n(original configuration)", [C["C10"]["CT-FM frozen"][s] for s in ("0.1", "0.25", "0.5", "1")], "#1a8a5f", "^", (0, (1, 1.2))),
+                            ("FMCIB fully fine-tuned (G10)", [HG["LUNA25_5fold_OOF"][f"FMCIB {p}% training"] for p in (10, 25, 50, 100)], "#d9622b", "S", "-"),
+                            ("CT-FM fully fine-tuned (G10)", [HG["LUNA25_5fold_OOF"][f"CT-FM {p}% training"] for p in (10, 25, 50, 100)], "#1a8a5f", "T", "-")):
     pts = [dict(p, auc=p.get("auc", p.get("auc_mean_over_reps"))) for p in pts]
     m_ = [p["auc"] for p in pts]; lo = [p["auc"] - p["ci"][0] for p in pts]; hi = [p["ci"][1] - p["auc"] for p in pts]
-    b.errorbar(fr, m_, yerr=[lo, hi], color=c, marker=mk, ls=ls, ms=4.5, lw=1.3, capsize=2, label=name, mfc=c if mk == "o" else "white", mew=1.1)
+    filled = mk in ("o", "S", "T"); mk = {"S": "s", "T": "^"}.get(mk, mk)
+    b.errorbar(fr, m_, yerr=[lo, hi], color=c, marker=mk, ls=ls, ms=4.5, lw=1.3, capsize=2, label=name, mfc=c if filled else "white", mew=1.1)
 b.set_xticks(fr); b.set_xticklabels(["10%", "25%", "50%", "100%"]); b.set_xlim(-0.3, 3.3)
 b.set_xlabel("Training fraction"); b.tick_params(axis="x", labelsize=7.5); b.set_ylabel("Out-of-fold AUROC (95% CI)"); b.set_ylim(0.6, 0.92)
 b.grid(color="#eeeeee", lw=0.5); [b.spines[s].set_visible(False) for s in ("top", "right")]

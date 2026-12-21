@@ -32,6 +32,16 @@ for f in FR:
     Lf = {"CNN": cl, **{f"{n} {pct} training": L[f"{n} {pct} training"] for n in NAME.values()}}
     Nf = {"CNN": cn[sel], **{f"{n} {pct} training": N[f"{n} {pct} training"][sel] for n in NAME.values()}}
     out["vs_CNN_same_fraction"][pct] = dict(LUNA25_5fold_OOF=summarise(D["ly"], D["lpid"], Lf), NLST_independent=summarise(y, pid, Nf))
+
+
+import rev_cpu_analyses as rca  # noqa: E402
+# participants actually trained on per fold: the fraction is drawn from the inner-training participants (after the 15% inner validation)
+def n_inner_train(k):
+    pats = np.array(sorted(set(D["lpid"]))); rng = np.random.RandomState(42); rng.shuffle(pats)
+    trp = np.array([p for i, p in enumerate(pats) if i % 5 != k]); np.random.RandomState(k).shuffle(trp)
+    return len(trp) - int(round(0.15 * len(trp)))
+nt = [n_inner_train(k) for k in range(5)]
+out["n_train_participants"] = {f: sorted({int(round(float(f) * n)) for n in nt}) for f in FR + ("1",)}
 json.dump(jd(out), open(f"{RES}/rev_gpu_G10.json", "w"), indent=1)
 for pct, b in out["vs_CNN_same_fraction"].items():
     for blk, r0 in b.items():

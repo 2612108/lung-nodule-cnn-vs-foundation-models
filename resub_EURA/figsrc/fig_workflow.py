@@ -98,7 +98,7 @@ for f in range(5):
 T(20.5, 30.8, "5 participant-level folds", fontsize=6.3)
 T(20.5, 4.8, "held-out fold (hatched)\nscored once", fontsize=6.0, color=MUT, linespacing=1.15)
 T(59, 26.5, "Inner validation: 15% of\ntraining participants picks\nthe checkpoint (best AUROC)\nor the C of the logistic model", fontsize=6.2, linespacing=1.2)
-T(59, 10.5, "3 seeds for the CNN and G9;\nablations G1 (augmentation),\nG2 (cube size), G7 (training\nfraction), G3, G5, G6, G8", fontsize=6.2, linespacing=1.2)
+T(59, 10.5, "3 seeds for the CNN and G9;\nablations G1 (augmentation),\nG2 (cube size), G7 and G10\n(training fraction), G3, G5, G6, G8", fontsize=6.2, linespacing=1.2)
 
 # e testing -------------------------------------------------------------------------------------------------------------------------
 panel("e", 88, 1, 85, 40, "Independent testing within the NLST")
