@@ -61,7 +61,7 @@ LOC = {
     "27": f"{DI}, paragraphs 1 and 4; {CO}",
     "28": f"{E}: NLST NCT00047385; this secondary analysis was not registered",
     "29": f"No separate protocol; ablation endpoints written down before the runs (ESM Methods S7); primary comparison not prespecified ({ST}; {DI}, paragraph 3)",
-    "30": f"{DISC} – Funding (none)"}
+    "30": f"{DISC} – Funding"}
 d = new_doc(numbered=True, landscape=True)
 para(d, f"**STARD 2015 checklist** – {TITLE}", single=True)
 para(d, "Item text from Bossuyt PM et al (2015) BMJ 351:h5527 (Table 1). Locations refer to section headings of the manuscript, its tables "
@@ -118,7 +118,7 @@ C = [("Title or abstract", "Identification as a study of AI methodology, specify
      ("Other information", "Where the full protocol or additional technical details can be accessed", f"ESM Methods S1–S10; code on GitHub ({DCA})"),
      ("Other information", "Availability of software, trained models and data",
       f"{DCA} – data public (NLST, LUNA25, IDC); code public on GitHub, link on the title page only (double-blind review); {E} (trained weights on request)"),
-     ("Other information", "Sources of funding and role of funders; independence of authors", f"{DISC} – Funding (none)")]
+     ("Other information", "Sources of funding and role of funders; independence of authors", f"{DISC} – Funding")]
 d = new_doc(numbered=True, landscape=True)
 para(d, f"**CLAIM 2024 checklist** – {TITLE}", single=True)
 para(d, "Items abbreviated from Tejani AS et al (2024) Radiol Artif Intell 6:e240300 (Table 1); see the source for the full wording. Locations refer "

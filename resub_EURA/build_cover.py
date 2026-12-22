@@ -29,8 +29,8 @@ for t in ["Dear Editor,",
           f"trained on the same participants ({a(H10, 'FMCIB 10% training')} and {a(H10, 'CT-FM 10% training')} vs {a(H10, 'CNN')} in testing). Results by annotation source and size are reported in full, including those that do not favor the "
           "compact network.",
           "The study used only public, de-identified data. The code is public; the link is on the title page to keep the review blinded. The "
-          "manuscript is not under consideration elsewhere. All authors approved the submission and declare no conflicts of interest and no "
-          "funding. An AI assistant was used to help write analysis code and to draft and edit the text, as stated in the manuscript; the "
+          "manuscript is not under consideration elsewhere. All authors approved the submission and declare no conflicts of interest. "
+          "This research was funded by Ho Chi Minh City University of Technology and Engineering, Vietnam, in 2027. An AI assistant was used to help write analysis code and to draft and edit the text, as stated in the manuscript; the "
           "authors take full responsibility for its content.",
           "Sincerely,", "Thanh-Nghia Nguyen (corresponding author), on behalf of the authors",
           "Faculty of Electrical and Electronics Engineering, Ho Chi Minh City University of Technology and Engineering (HCMUTE), "

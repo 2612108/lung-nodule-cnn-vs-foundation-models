@@ -448,7 +448,9 @@ DECL = [
     ("Data and code availability",
      "All data are public (NLST, LUNA25, and the IDC collections cited above). The code for all analyses, figures, and tables is public on "
      "GitHub; the link is on the title page to keep the review blinded."),
+    ("Acknowledgements", "Funding information is on the title page to keep the review blinded."),
 ]
+FUND = "This research was funded by Ho Chi Minh City University of Technology and Engineering, Vietnam, in 2027."  # added by the advisor, 22/12/2026
 
 if __name__ == "__main__":
     d = new_doc(lines=True)
@@ -497,6 +499,8 @@ if __name__ == "__main__":
     para(tp, "")
     para(tp, "**Data and code availability:** All data are public (NLST, LUNA25, and the IDC collections cited in the manuscript). The code "
              "for all analyses, figures, and tables is at https://github.com/2612108/lung-nodule-cnn-vs-foundation-models")
+    para(tp, "")
+    para(tp, f"**Acknowledgements and funding:** {FUND}")
     tp.save(f"{OUT}/Title_page.docx")
 
     for i in range(1, 7):
@@ -505,7 +509,7 @@ if __name__ == "__main__":
             if os.path.exists(f): shutil.copy(f, f"{OUT}/Figure_{i}.{ext}")
     kp = [l for l in blocks["KEYPOINTS"] if l.strip()]
     print("references", len(REFS), "| Eur Radiol:", sum("Eur Radiol" in r for r in REFS))
-    print("abstract words", words(" ".join(abs_lines)))
+    print("abstract words (with section labels, as Word counts)", sum(len(re.sub(r"\*", "", l).split()) for l in abs_lines))
     print("main text words (Introduction to Conclusion)", main_words, sec_words)
     for l in kp: print("key point words", words(re.sub(r"\*\*.*?\*\*", "", l)))
     print("title words", words(blocks["TITLE"][0]))

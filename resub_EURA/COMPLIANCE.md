@@ -9,7 +9,7 @@ journals.myesr.org/eur-radiol/for-authors (Original Article) on 20/12/2026. The 
 | 1 | Word files; figures as separate TIFF/EPS | ✅ | out/*.docx; out/Figure_1–6.{tif,eps} (Fig. 5 is a 300-dpi raster copied from the C4 output, see note) |
 | 2 | Title ≤ 15 words | ✅ | 14 words |
 | 3 | Title page separate, main document blinded | ✅ | out/Title_page.docx; out/Manuscript.docx |
-| 4 | Abstract ≤ 250 words, Objectives / Materials and methods / Results / Conclusion | ✅ | 250 words (build_docx.py count, 21/12 after G10) |
+| 4 | Abstract ≤ 250 words, Objectives / Materials and methods / Results / Conclusion | ✅ | 248 words including section labels, as counted by Word (22/12) |
 | 5 | Abstract Results first sentence: number, sex, mean age ± SD | ✅ | 646 participants, 400 men, 62.7 ± 5.3 |
 | 6 | Key Points: Question 20–25, Findings 20–25, Clinical relevance ≤ 40 words; no hedging | ✅ | 23 / 24 / 34 words |
 | 7 | Keywords 3–5 MeSH | ✅ | 5 (reviewer 4 minor 3) |
