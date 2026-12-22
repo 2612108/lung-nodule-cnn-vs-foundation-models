@@ -1,6 +1,6 @@
 """STARD 2015 (item text from Bossuyt et al, BMJ 2015, Table 1, via Europe PMC PMC4623764) and CLAIM 2024 (items abbreviated from
 Tejani et al, Radiol Artif Intell 2024, Table 1, PMC11304031) with the location of each item in the RESUBMITTED manuscript
-(manuscript_src.md, Tables 1-5 and Figs 1-6 in build_docx.py, ESM Methods S1-S10, Tables S1-S14, Figs S1-S3 in build_esm.py).
+(manuscript_src.md, Tables 1-5 and Figs 1-6 in build_docx.py, ESM Methods S1-S12, Tables S1-S16, Figs S1-S3 in build_esm.py).
     ~/paper_fm/venv/bin/python build_checklists.py -> out/STARD_2015_checklist.docx, out/CLAIM_2024_checklist.docx"""
 import re
 from build_docx import new_doc, para, table, OUT
@@ -51,7 +51,7 @@ LOC = {
     "18": f"{E}: no a priori sample size; all eligible annotations used; precision given by 95% CIs",
     "19": "Fig. 2",
     "20": f"{RP}; Table 1",
-    "21a": f"Table 1 (automatic diameter of malignant nodules); {RAS}; ESM Table S11 (diameter strata); ESM Fig. S2",
+    "21a": f"Table 1 (automatic diameter of malignant nodules); {RAS}; ESM Table S11 (diameter strata); ESM Fig. S3",
     "21b": "Table 1 (benign nodules); no other target categories (benign versus malignant only)",
     "22": f"{SD}, paragraph 3 (cancer during NLST follow-up; pre-diagnostic locations set aside); {RWT}",
     "23": "ESM Table S7 (footnote: true and false positives and negatives of the CNN at the LUNA25 threshold)",

@@ -434,7 +434,7 @@ CAPTIONS = [
     "foundation model; FMCIB, foundation model for cancer imaging biomarkers; NLST, National Lung Screening Trial",
     "**Fig. 6** Robustness of the primary comparison. AUROC (95% CI error bars) of the compact CNN, fully fine-tuned FMCIB and CT-FM, and "
     "automatic size in each subset; numbers in brackets are nodules (or annotations) and malignant lesions. Matched pairs were formed 1:1 on "
-    "the stated diameter (caliper 1 mm). Data in ESM Table S11. Source rows compare the malignant lesions of one annotation source with all benign nodules. Automatic "
+    "the stated diameter (caliper 1 mm). Data in ESM Tables S10 and S11. Source rows compare the malignant lesions of one annotation source with all benign nodules. Automatic "
     "size is not shown within diameter strata. Dashed horizontal lines separate LUNA25, independent cohort and size, size matching, "
     "annotation source, and screening round. AUROC, area under the receiver operating characteristic curve; CI, confidence interval; CNN, "
     "convolutional neural network; CT-FM, CT foundation model; FMCIB, foundation model for cancer imaging biomarkers; LIDC, Lung Image "

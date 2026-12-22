@@ -133,7 +133,7 @@ METHODS = [
     "calculated in advance: all eligible annotations in the public collections were used, so the cohorts are convenience series defined by "
     "annotation availability, and precision is given by the 95% CIs. The NLST is registered at ClinicalTrials.gov (NCT00047385); this "
     "analysis was not registered separately. Images followed the NLST low-dose protocol (multidetector CT, 120–140 kVp, 40–80 mAs) described "
-    "in the NLST report cited in the main text. We used the native series and did not select by scanner, kernel, or slice thickness (Table S15). The index "
+    "in the NLST report cited in the main text. We used the native series and did not select by scanner, kernel, or slice thickness (Table S16). The index "
     "tests received only the image cube and no clinical data. The reference standard came from trial records and from annotations made before "
     "and independently of this study. Thresholds were fixed in LUNA25 before the independent cohort was scored. Every eligible nodule received "
     "a score from every model, so no index-test result was missing. Annotator numbers and qualifications are those of the public annotation "
@@ -145,9 +145,9 @@ METHODS = [
     "distance from the center to the nearest voxel above −500 HU. The categories were fixed before the results were seen: solid at the "
     "center (mean > −300 HU), ground glass at the center (−750 to −300 HU), near tissue (lower, but tissue within the annotation radius), and "
     "off lesion (no tissue within the annotation radius). The same rule was then applied to every test nodule of both "
-    "classes (Table S16), and the primary comparison was repeated without all off-lesion crops (Table S11). *Acquisition.* Manufacturer and scanner model were read "
+    "classes (Table S12), and the primary comparison was repeated without all off-lesion crops (Table S11). *Acquisition.* Manufacturer and scanner model were read "
     "from the Imaging Data Commons index for every CT series, peak kilovoltage and effective tube current–time product from the NLST "
-    "screening table, and the slice spacing from the crop metadata (Table S15).",
+    "screening table, and the slice spacing from the crop metadata (Table S16).",
 ]
 for item in METHODS:
     if isinstance(item, tuple): eq_paragraph(d, EQ[item[0]], item[1])
@@ -260,7 +260,7 @@ table(d, ["Setting / model", "Calibration slope", "Calibration-in-the-large", "B
       "Recalibration: logistic recalibration fitted on LUNA25 out-of-fold predictions and applied unchanged. Prevalence differs strongly between "
       "settings (LUNA25 counts pre-diagnostic annotations as malignant), so calibration-in-the-large is not transferable to a screening population. " + AB,
       size=7.5, bold_rows=bold)
-# S10 DCA (same probabilities as Fig. S3)
+# S10 DCA (same probabilities as Fig. S2)
 dca = Q["dca"]; rows = []
 for sn, lab in (("nlst_independent_raw", "a. NLST independent, raw"), ("nlst_independent_platt", "b. NLST independent, recalibrated on LUNA25"),
                 ("nlst_linked_raw", "c. Linked nodules, raw")):
@@ -278,7 +278,7 @@ for pi, lab in (("0.02", "d. NLST independent, recalibrated, reweighted"), ("0.0
 rows = [[c.replace("-", "−") if c[:1] == "-" else c for c in r] for r in rows]
 bold = tuple(i for i, r in enumerate(rows) if r[1] == "")
 table(d, ["Setting / model", "2%", "5%", "10%", "20%"], rows, [7.6, 2.2, 2.2, 2.2, 2.2],
-      "**Table S9** Net benefit at selected threshold probabilities (a–c, data of Fig. S3; d–e, independent cohort reweighted to screening prevalence)",
+      "**Table S9** Net benefit at selected threshold probabilities (a–c, data of Fig. S2; d–e, independent cohort reweighted to screening prevalence)",
       "Treat none has a net benefit of 0. In d and e, sensitivity and specificity come from the independent cohort and the malignancy prevalence is set to 2% or 1%; probabilities were recalibrated on LUNA25 and shifted to that prevalence. The case mix is enriched, so these values are illustrative and do not estimate benefit in screening. " + AB,
       size=8, bold_rows=bold)
 # S7 C7
@@ -324,64 +324,18 @@ for lab, v in blocks:
         if k in v and isinstance(v[k], dict): rows.append(["", NAME.get(k, k), ac(v[k]), dif(v[k])])
 bold = tuple(i for i, r in enumerate(rows) if r[1] == "")
 table(d, ["Subset (nodules; malignant)", "Model", "AUROC (95% CI)", "CNN minus model (95% CI); p"], rows, [6.0, 4.0, 3.0, 3.8],
-      "**Table S11** Robustness analyses in the independent NLST cohort (data of Fig. 6)",
+      "**Table S11** Robustness analyses in the independent NLST cohort (includes the data of Fig. 6)",
       "Matched pairs: 1:1 on the stated diameter, caliper 1 mm; nodules = 2 × pairs. Source rows compare the malignant lesions of one collection with "
       "all benign nodules (all LIDC-protocol). Participant-level bootstrap with 2000 resamples. " + AB, size=7.0, bold_rows=bold)
-# S11/S12 longitudinal
-L = json.load(open(f"{P}/longi_eval.json")); SG = json.load(open(f"{P}/subgroup_eval.json"))
-nm = {"Growth only (auto volume)": "Volume growth rate only", "CNN, last scan": "CNN, last examination", "CNN, first scan": "CNN, first examination",
-      "Late fusion: CNN + change + growth": "Late fusion (CNN last, CNN change, growth)", "Learned longitudinal model (ours)": "Siamese network"}
-rows = []
-for k, lab in nm.items():
-    c = L["ci"][k]; dd = L["ours_minus"].get(k)
-    rows.append([lab, f"{f3(L['auc'][k])} ({f3(c[0])}, {f3(c[1])})",
-                 f"{f3(dd['d'])} ({f3(dd['ci'][0])}, {f3(dd['ci'][1])}); {pfmt(dd['p']).replace('*', '')}" if dd else "–"])
-table(d, ["Model", "AUROC (95% CI)", "Siamese network minus model (95% CI); p"], rows, [6.0, 4.0, 5.5],
-      f"**Table S12** Exploratory longitudinal analysis: LUNA25 nodules annotated at two or more screens ({L['n']} nodules, {L['n_malig']} malignant)",
-      "Out-of-fold predictions of the same five participant folds; CNN scores from the first training seed. Siamese network per seed: "
-      + ", ".join(f3(x) for x in L["auc"]["ours, per seed"]) + ". " + AB)
-SGN = {"Diameter 6-8 mm": "Diameter 6–8 mm", "Diameter >= 8 mm": "Diameter ≥ 8 mm", "Interval <= 1.2 y": "Interval ≤ 1.2 years",
-       "Interval > 1.2 y": "Interval > 1.2 years", "No growth (VDT > 600 d or shrinking)": "No growth (VDT > 600 days or shrinking)",
-       "Growing (VDT <= 600 d)": "Growing (VDT ≤ 600 days)"}
-LF = L["ours_minus"]["Late fusion: CNN + change + growth"]
-SG["All"]["ours-lf"] = [LF["d"], LF["ci"][0], LF["ci"][1], LF["p"]]  # exact values of Table S12 (subgroup file stores them pre-rounded)
-rows = [[SGN.get(k, k), str(v["n"]), str(v["n_malig"]), f3(v["CNN last"]), f3(v["Late fusion"]), f3(v["Ours"]),
-         f"{f3(v['ours-lf'][0])} ({f3(v['ours-lf'][1])}, {f3(v['ours-lf'][2])}); p = {v['ours-lf'][3]:.2f}"] for k, v in SG.items()]
-table(d, ["Subgroup", "Nodules", "Malignant", "CNN last", "Late fusion", "Siamese", "Siamese minus late fusion (95% CI); p"], rows,
-      [4.4, 1.6, 1.7, 1.6, 1.8, 1.6, 4.2], "**Table S13** Exploratory longitudinal analysis by subgroup (AUROC)",
-      "VDT, volume doubling time from the automatic volumes. " + AB, size=8)
-CL = json.load(open(f"{P}/clin_luna25.json"))
-rows = [["CNN (first seed)", f3(CL["CNN"])], ["Age, sex, race, smoking status", f3(CL["Clinical (age, sex, smoking, race)"])],
-        ["Smoking status only", f3(CL["Smoking only"])], ["CNN + age, sex, race, smoking status", f3(CL["CNN + clinical"])],
-        ["Difference (95% CI)", "{:.4f} ({:.4f}, {:.4f})".format(*CL["gain_ci"]).replace("-", "−")]]
-table(d, ["Model", "AUROC"], rows, [9.0, 4.0], "**Table S14** Demographic and smoking variables in LUNA25 cross-validation (exploratory)",
-      f"Current smokers at enrollment: {100 * CL['smoking_rate_malig_vs_benign'][0]:.1f}% of participants with malignant and "
-      f"{100 * CL['smoking_rate_malig_vs_benign'][1]:.1f}% with benign nodules. " + AB)
-
-# S15 acquisition, S16 centering (reviewer audit items 1 and 4, 21/12/2026)
-SC = json.load(open(f"{RES}/rev_scanner.json")); K = json.load(open(f"{RES}/rev_c11_center.json")); KS = json.load(open(f"{RES}/rev_c11_sensitivity.json"))
-COH = ["LUNA25 development", "NLST independent test"]; rows = []
-def cat_rows(var, lab, order=None):
-    rows.append([f"{lab} (p = {SC[var]['p']:.2f}; Cramér's V {SC[var]['cramers_v']:.2f})".replace("p = 0.00", "p < 0.01"), "", ""])
-    for k in (order or sorted(SC[var]["counts"], key=lambda q: -SC[var]["counts"][q][COH[0]])):
-        rows.append(["  " + k] + [f"{SC[var]['counts'][k][c]} ({SC[var]['pct'][k][c]:.1f}%)" for c in COH])
-cat_rows("Manufacturer", "Manufacturer"); cat_rows("model", "Scanner model (six most frequent)"); cat_rows("kvp", "Peak kilovoltage", ["120", "140", "Other", "Missing"])
-for var, lab in (("techpara_effmas", "Effective mAs, median (IQR)"), ("slice_mm", "Slice spacing, mm, median (IQR)")):
-    v = SC[var]; rows.append([f"{lab} (p = {v['p']:.2f}; SMD {v['smd']:.2f})"] + [f"{v['median_iqr'][c][0]:.1f} ({v['median_iqr'][c][1]:.1f}–{v['median_iqr'][c][2]:.1f}); n = {v['n'][c]}" for c in COH])
-bold = tuple(i for i, r in enumerate(rows) if r[1] == "")
-table(d, ["Characteristic", f"LUNA25 development ({SC['n_series'][COH[0]]} series)", f"NLST independent test ({SC['n_series'][COH[1]]} series)"], rows,
-      [6.6, 4.6, 4.6], "**Table S15** Acquisition characteristics of the development and independent test CT series",
-      "One row per CT series. Manufacturer and model from the Imaging Data Commons index; peak kilovoltage and effective mAs from the NLST "
-      "screening table (effective mAs is missing for many examinations); slice spacing from the crop metadata. Chi-square tests for categories "
-      "and Mann–Whitney tests for continuous variables; with many series, small differences reach significance, so effect sizes are given. "
-      "IQR, interquartile range; NLST, National Lung Screening Trial; SMD, standardized mean difference", size=8, bold_rows=bold)
+# centering check (cited in Results before the exploratory tables)
+K = json.load(open(f"{RES}/rev_c11_center.json")); KS = json.load(open(f"{RES}/rev_c11_sensitivity.json"))
 CAT = ["solid at centre", "ground glass at centre", "near tissue", "off lesion"]
 CATL = ["Solid at center", "Ground glass at center", "Near tissue", "Off lesion"]
 grp = [("Malignant, automatic diameter < 4 mm", K["n"], K["category"]), ("All malignant test nodules", sum(K["all_test"]["malignant"].values()), K["all_test"]["malignant"]),
        ("All benign test nodules", sum(K["all_test"]["benign"].values()), K["all_test"]["benign"])]
 rows = [[g, str(n)] + [f"{c[k]} ({100 * c[k] / n:.0f}%)" for k in CAT] for g, n, c in grp]
 w = KS["without_off_lesion"]
-table(d, ["Test nodules", "n"] + CATL, rows, [4.6, 1.2, 2.2, 2.4, 2.2, 2.2], "**Table S16** Automatic centering check of the test crops",
+table(d, ["Test nodules", "n"] + CATL, rows, [4.6, 1.2, 2.2, 2.4, 2.2, 2.2], "**Table S12** Automatic centering check of the test crops",
       f"Categories as defined in ESM Methods S12. Of the {K['n']} malignant nodules with an automatic diameter below 4 mm, {K['ann_diam_ge4']} had an "
       f"annotation diameter of 4 mm or more (median {K['ann_diam_median_iqr'][0]:.0f} mm, IQR {K['ann_diam_median_iqr'][1]:.0f}–{K['ann_diam_median_iqr'][2]:.0f}); "
       f"by source, {K['by_source'].get('nlstseg', 0)} NLSTSeg, {K['by_source'].get('nlst_sybil', 0)} NLST-Sybil, and {K['by_source'].get('lidc_annot_nlst501', 0)} LIDC-protocol. "
@@ -394,27 +348,75 @@ table(d, ["Test nodules", "n"] + CATL, rows, [4.6, 1.2, 2.2, 2.4, 2.2, 2.2], "**
       f"{f3(w['CT-FM fully fine-tuned']['diff_vs_CNN']['d'])}; 95% CI: {f3(w['CT-FM fully fine-tuned']['diff_vs_CNN']['ci'][0])}, {f3(w['CT-FM fully fine-tuned']['diff_vs_CNN']['ci'][1])}; "
       f"{pfmt(w['CT-FM fully fine-tuned']['diff_vs_CNN']['p'])}). " + AB, size=8)
 
+# S11/S12 longitudinal
+L = json.load(open(f"{P}/longi_eval.json")); SG = json.load(open(f"{P}/subgroup_eval.json"))
+nm = {"Growth only (auto volume)": "Volume growth rate only", "CNN, last scan": "CNN, last examination", "CNN, first scan": "CNN, first examination",
+      "Late fusion: CNN + change + growth": "Late fusion (CNN last, CNN change, growth)", "Learned longitudinal model (ours)": "Siamese network"}
+rows = []
+for k, lab in nm.items():
+    c = L["ci"][k]; dd = L["ours_minus"].get(k)
+    rows.append([lab, f"{f3(L['auc'][k])} ({f3(c[0])}, {f3(c[1])})",
+                 f"{f3(dd['d'])} ({f3(dd['ci'][0])}, {f3(dd['ci'][1])}); {pfmt(dd['p']).replace('*', '')}" if dd else "–"])
+table(d, ["Model", "AUROC (95% CI)", "Siamese network minus model (95% CI); p"], rows, [6.0, 4.0, 5.5],
+      f"**Table S13** Exploratory longitudinal analysis: LUNA25 nodules annotated at two or more screens ({L['n']} nodules, {L['n_malig']} malignant)",
+      "Out-of-fold predictions of the same five participant folds; CNN scores from the first training seed. Siamese network per seed: "
+      + ", ".join(f3(x) for x in L["auc"]["ours, per seed"]) + ". " + AB)
+SGN = {"Diameter 6-8 mm": "Diameter 6–8 mm", "Diameter >= 8 mm": "Diameter ≥ 8 mm", "Interval <= 1.2 y": "Interval ≤ 1.2 years",
+       "Interval > 1.2 y": "Interval > 1.2 years", "No growth (VDT > 600 d or shrinking)": "No growth (VDT > 600 days or shrinking)",
+       "Growing (VDT <= 600 d)": "Growing (VDT ≤ 600 days)"}
+LF = L["ours_minus"]["Late fusion: CNN + change + growth"]
+SG["All"]["ours-lf"] = [LF["d"], LF["ci"][0], LF["ci"][1], LF["p"]]  # exact values of Table S13 (subgroup file stores them pre-rounded)
+rows = [[SGN.get(k, k), str(v["n"]), str(v["n_malig"]), f3(v["CNN last"]), f3(v["Late fusion"]), f3(v["Ours"]),
+         f"{f3(v['ours-lf'][0])} ({f3(v['ours-lf'][1])}, {f3(v['ours-lf'][2])}); p = {v['ours-lf'][3]:.2f}"] for k, v in SG.items()]
+table(d, ["Subgroup", "Nodules", "Malignant", "CNN last", "Late fusion", "Siamese", "Siamese minus late fusion (95% CI); p"], rows,
+      [4.4, 1.6, 1.7, 1.6, 1.8, 1.6, 4.2], "**Table S14** Exploratory longitudinal analysis by subgroup (AUROC)",
+      "VDT, volume doubling time from the automatic volumes. " + AB, size=8)
+CL = json.load(open(f"{P}/clin_luna25.json"))
+rows = [["CNN (first seed)", f3(CL["CNN"])], ["Age, sex, race, smoking status", f3(CL["Clinical (age, sex, smoking, race)"])],
+        ["Smoking status only", f3(CL["Smoking only"])], ["CNN + age, sex, race, smoking status", f3(CL["CNN + clinical"])],
+        ["Difference (95% CI)", "{:.4f} ({:.4f}, {:.4f})".format(*CL["gain_ci"]).replace("-", "−")]]
+table(d, ["Model", "AUROC"], rows, [9.0, 4.0], "**Table S15** Demographic and smoking variables in LUNA25 cross-validation (exploratory)",
+      f"Current smokers at enrollment: {100 * CL['smoking_rate_malig_vs_benign'][0]:.1f}% of participants with malignant and "
+      f"{100 * CL['smoking_rate_malig_vs_benign'][1]:.1f}% with benign nodules. " + AB)
+
+# S15 acquisition, S16 centering (reviewer audit items 1 and 4, 21/12/2026)
+SC = json.load(open(f"{RES}/rev_scanner.json"))
+COH = ["LUNA25 development", "NLST independent test"]; rows = []
+def cat_rows(var, lab, order=None):
+    rows.append([f"{lab} (p = {SC[var]['p']:.2f}; Cramér's V {SC[var]['cramers_v']:.2f})".replace("p = 0.00", "p < 0.01"), "", ""])
+    for k in (order or sorted(SC[var]["counts"], key=lambda q: -SC[var]["counts"][q][COH[0]])):
+        rows.append(["  " + k] + [f"{SC[var]['counts'][k][c]} ({SC[var]['pct'][k][c]:.1f}%)" for c in COH])
+cat_rows("Manufacturer", "Manufacturer"); cat_rows("model", "Scanner model (six most frequent)"); cat_rows("kvp", "Peak kilovoltage", ["120", "140", "Other", "Missing"])
+for var, lab in (("techpara_effmas", "Effective mAs, median (IQR)"), ("slice_mm", "Slice spacing, mm, median (IQR)")):
+    v = SC[var]; rows.append([f"{lab} (p = {v['p']:.2f}; SMD {v['smd']:.2f})"] + [f"{v['median_iqr'][c][0]:.1f} ({v['median_iqr'][c][1]:.1f}–{v['median_iqr'][c][2]:.1f}); n = {v['n'][c]}" for c in COH])
+bold = tuple(i for i, r in enumerate(rows) if r[1] == "")
+table(d, ["Characteristic", f"LUNA25 development ({SC['n_series'][COH[0]]} series)", f"NLST independent test ({SC['n_series'][COH[1]]} series)"], rows,
+      [6.6, 4.6, 4.6], "**Table S16** Acquisition characteristics of the development and independent test CT series",
+      "One row per CT series. Manufacturer and model from the Imaging Data Commons index; peak kilovoltage and effective mAs from the NLST "
+      "screening table (effective mAs is missing for many examinations); slice spacing from the crop metadata. Chi-square tests for categories "
+      "and Mann–Whitney tests for continuous variables; with many series, small differences reach significance, so effect sizes are given. "
+      "IQR, interquartile range; NLST, National Lung Screening Trial; SMD, standardized mean difference", size=8, bold_rows=bold)
 heading(d, "Supplementary Figures", 1)
 d.add_picture(f"{H}/figures/Figure_S1.png", width=Cm(16))
 para(d, "**Fig. S1** Most confident errors of the compact CNN in the independent NLST cohort at the LUNA25 threshold: axial 1-mm sections "
         "(40 × 40 mm, window −1000 to 400 HU) through the annotation center. Top row, malignant nodules with the lowest CNN scores (false "
         "negatives); bottom row, benign nodules with the highest scores (false positives). Titles give the CNN score, the automatic diameter, and "
         "the annotation source. The white bar measures 10 mm.")
+d.add_picture(f"{H}/figures/Figure_S3.png", width=Cm(16))
+para(d, "**Fig. S2** Decision curves (data of Table S9). **a** Independent NLST cohort, raw probabilities. **b** Independent cohort, "
+        "probabilities recalibrated on LUNA25 out-of-fold predictions. **c** Nodules linked to NLST radiologist records, raw probabilities, with the "
+        "Brock model. Treat all and treat none are the reference strategies. Each model has its own color, line style, and marker. CNN, compact "
+        "convolutional neural network; CT-FM, CT foundation model; FMCIB, foundation model for cancer imaging biomarkers; NLST, National Lung Screening Trial")
 c11 = C["C11"]
 for pg in range(1, 5):  # rotated montage pages (rotate the page to read), one per page so the labels stay legible
     d.add_picture(f"{H}/figures/Figure_S2_page{pg}.png", height=Cm(22.5))
 att = c11["linked_attenuation"]
-para(d, f"**Fig. S2** All {c11['n']} malignant nodules in the independent NLST cohort with an automatic diameter below 4 mm (four pages). "
+para(d, f"**Fig. S3** All {c11['n']} malignant nodules in the independent NLST cohort with an automatic diameter below 4 mm (four pages). "
         "Axial (A), coronal (C), and sagittal (S) central sections of the 64-mm cube (1-mm voxels, window −1000 to 400 HU); orange ticks mark "
         "the annotation center and the white bar measures 10 mm. Labels give the annotation source, screen (T0–T2), automatic diameter, and the "
         f"linked NLST radiologist diameter and attenuation (S, solid; PS, part-solid; NS, nonsolid). Pages are rotated 90°. Of these nodules, {c11['linked']} were linked "
         f"(median diameter {c11['linked_median_nlst_mm']:.0f} mm; attenuation recorded for {sum(att.values())}: {att.get('NS', 0)} nonsolid, {att.get('PS', 0)} part-solid, {att.get('S', 0)} solid); "
         f"{c11['auto_zero']} had an automatic diameter of 0 mm. Sources: NLSTSeg {c11['by_source']['nlstseg']}, NLST-Sybil "
-        f"{c11['by_source']['nlst_sybil']}, LIDC-protocol {c11['by_source']['lidc_annot_nlst501']}. The automatic centering check of these crops is in Table S16 and ESM Methods S12. "
+        f"{c11['by_source']['nlst_sybil']}, LIDC-protocol {c11['by_source']['lidc_annot_nlst501']}. The automatic centering check of these crops is in Table S12 and ESM Methods S12. "
         "Identifiers are public NLST identifiers.")
-d.add_picture(f"{H}/figures/Figure_S3.png", width=Cm(16))
-para(d, "**Fig. S3** Decision curves (data of Table S9). **a** Independent NLST cohort, raw probabilities. **b** Independent cohort, "
-        "probabilities recalibrated on LUNA25 out-of-fold predictions. **c** Nodules linked to NLST radiologist records, raw probabilities, with the "
-        "Brock model. Treat all and treat none are the reference strategies. Each model has its own color, line style, and marker. CNN, compact "
-        "convolutional neural network; CT-FM, CT foundation model; FMCIB, foundation model for cancer imaging biomarkers; NLST, National Lung Screening Trial")
 d.save(f"{OUT}/ESM_1.docx"); print("ESM_1 written")

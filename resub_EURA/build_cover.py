@@ -7,7 +7,7 @@ TITLE = blocks["TITLE"][0].strip()
 N = Q["nlst_independent"]; L = Q["luna25"]; H10 = G10J["vs_CNN_same_fraction"]["10%"]["NLST_independent"]
 a = lambda r, k: f"{r[k]['auc']:.3f}"
 def d(r, k):
-    x = r[k]["diff_vs_CNN"]; return f"{x['d']:.3f} (95% CI {x['ci'][0]:.3f}, {x['ci'][1]:.3f})"
+    x = r[k]["diff_vs_CNN"]; return f"{x['d']:.3f} (95% CI {x['ci'][0]:.3f}, {x['ci'][1]:.3f})".replace("-", "−")
 FM, CT = "FMCIB fully fine-tuned", "CT-FM fully fine-tuned"
 d0 = new_doc(numbered=False)
 for t in ["Dear Editor,",
